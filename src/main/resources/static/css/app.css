@@ -1,0 +1,1848 @@
+/* 목업과 같은 Pretendard 글꼴 (SIL Open Font License) */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+
+:root {
+    --green: #12924f;
+    --green-dark: #0b6b39;
+    --green-light: #e8f6ee;
+    --text: #1b2420;
+    --text-sub: #4f5b55;
+    --line: #dde5e0;
+    --error: #b3261e;
+    --header-height: 56px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* display를 지정한 요소도 hidden이면 숨긴다 */
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    background: #f7faf8;
+    color: var(--text);
+    /* 한국어를 낱말 중간에서 줄바꿈하지 않는다 */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+                 "Malgun Gothic", sans-serif;
+    line-height: 1.6;
+}
+
+/* 메뉴가 열려 있는 동안 뒤 화면이 스크롤되지 않게 한다 */
+body:has(dialog[open]) {
+    overflow: hidden;
+}
+
+/* 모바일 화면 폭을 기준으로 가운데 정렬한다 */
+.page {
+    max-width: 480px;
+    min-height: calc(100vh - var(--header-height));
+    margin: 0 auto;
+    padding: 24px 20px max(32px, env(safe-area-inset-bottom));
+    background: #fff;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 26px;
+}
+
+.sub {
+    margin: 0 0 24px;
+    color: var(--text-sub);
+}
+
+/* ---------- 공통 헤더 ---------- */
+
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 48px 1fr 48px;
+    align-items: center;
+    max-width: 480px;
+    min-height: var(--header-height);
+    margin: 0 auto;
+    padding: env(safe-area-inset-top) 8px 0;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+}
+
+.app-header > :last-child {
+    justify-self: end;
+}
+
+.header-logo {
+    justify-self: center;
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    text-decoration: none;
+}
+
+.header-logo span {
+    color: var(--green);
+}
+
+/* 다른 CSS의 button 스타일보다 우선하도록 :hover까지 지정한다 */
+.icon-button,
+.icon-button:hover:not(:disabled) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled) {
+    background: var(--green-light);
+}
+
+.icon-button svg,
+.drawer-menu svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- 햄버거 메뉴 ---------- */
+
+.drawer {
+    width: min(82vw, 320px);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0 24px 24px 0;
+    background: #fff;
+    color: var(--text);
+}
+
+.drawer::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.drawer-inner {
+    height: 100%;
+    padding: max(12px, env(safe-area-inset-top)) 16px 24px;
+    overflow-y: auto;
+}
+
+.drawer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding-left: 4px;
+}
+
+.drawer-account {
+    margin: 12px 0 16px;
+    padding: 16px;
+    border-radius: 14px;
+    background: #f7faf8;
+}
+
+.drawer-account p {
+    margin: 0 0 10px;
+}
+
+.drawer-auth {
+    display: flex;
+    gap: 8px;
+}
+
+.drawer-menu a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    padding: 0 14px;
+    border-radius: 14px;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.drawer-menu a svg {
+    color: var(--green);
+}
+
+/* 오른쪽 > 표시 */
+.drawer-menu a::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    border-top: 2px solid var(--text-sub);
+    border-right: 2px solid var(--text-sub);
+    transform: rotate(45deg);
+}
+
+.drawer-menu a.active,
+.drawer-menu a.pro {
+    background: var(--green-light);
+}
+
+.drawer-menu a.pro {
+    color: var(--green-dark);
+}
+
+.drawer-menu hr {
+    margin: 12px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+}
+
+/* ---------- 폼 ---------- */
+
+.field {
+    margin-bottom: 16px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="password"] {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font: inherit;
+}
+
+.field input:focus {
+    border-color: var(--green);
+    outline: 2px solid var(--green-light);
+}
+
+.field .hint {
+    margin: 4px 0 0;
+    color: var(--text-sub);
+    font-size: 13px;
+}
+
+.field .error,
+.alert.error {
+    color: var(--error);
+}
+
+.field .error {
+    margin: 4px 0 0;
+    font-size: 13px;
+}
+
+.check {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-weight: 400 !important;
+}
+
+.check input {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: var(--green);
+}
+
+.alert {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--green-light);
+    color: var(--green-dark);
+}
+
+.alert.error {
+    background: #fdecea;
+}
+
+/* ---------- 버튼 ---------- */
+
+.button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 26px;
+    background: var(--green);
+    color: #fff;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: var(--green-dark);
+}
+
+.button.small {
+    width: auto;
+    min-height: 40px;
+    font-size: 15px;
+}
+
+.button.outline {
+    border: 1px solid var(--green);
+    background: #fff;
+    color: var(--green-dark);
+}
+
+.button.outline:hover {
+    background: var(--green-light);
+}
+
+.text-button,
+.text-button:hover:not(:disabled) {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-sub);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.bottom-link {
+    margin-top: 20px;
+    color: var(--text-sub);
+    text-align: center;
+}
+
+.bottom-link a {
+    color: var(--green-dark);
+    font-weight: 700;
+}
+/* ======================================================
+   3~8단계 화면
+   ====================================================== */
+
+:root {
+    --amber: #b26a00;
+    --amber-light: #fff4e0;
+    --red: #c62828;
+    --red-light: #fdecea;
+    --violet: #7c3aed;
+}
+
+.page.wide-gap > * + * {
+    margin-top: 20px;
+}
+
+.muted {
+    color: var(--text-sub);
+}
+
+.small {
+    font-size: 14px;
+}
+
+.center {
+    text-align: center;
+}
+
+.card {
+    padding: 20px;
+    border-radius: 16px;
+    background: #f3f8f5;
+}
+
+.card h2,
+.section-title {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+}
+
+.section-title svg,
+.inline-icon {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- 홈 ---------- */
+
+.hero h1 {
+    font-size: 30px;
+    line-height: 1.3;
+}
+
+.hero h1 span {
+    color: var(--green);
+}
+
+.upload-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 220px;
+    padding: 24px;
+    border: 2px dashed var(--green);
+    border-radius: 20px;
+    background: var(--green-light);
+    text-align: center;
+    cursor: pointer;
+}
+
+.upload-zone.dragover {
+    background: #d4efe0;
+}
+
+.upload-zone svg {
+    width: 56px;
+    height: 56px;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.upload-zone strong {
+    font-size: 18px;
+}
+
+.upload-zone .muted {
+    font-size: 14px;
+}
+
+.upload-zone img {
+    max-width: 100%;
+    max-height: 260px;
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-sub);
+    font-size: 14px;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--line);
+}
+
+.button-stack {
+    display: grid;
+    gap: 10px;
+}
+
+.button svg {
+    width: 22px;
+    height: 22px;
+    margin-right: 8px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.button:disabled {
+    background: #9aa8a0;
+    cursor: not-allowed;
+}
+
+.credit-line {
+    margin: 0;
+    color: var(--text-sub);
+    font-size: 14px;
+    text-align: center;
+}
+
+.credit-line strong {
+    color: var(--green-dark);
+}
+
+.status-message {
+    min-height: 0;
+    margin: 0;
+    text-align: center;
+}
+
+.status-message:empty {
+    display: none;
+}
+
+.status-message.error {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--red-light);
+    color: var(--error);
+}
+
+.info-card {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.info-card > svg {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    fill: var(--green);
+    opacity: 0.7;
+}
+
+.info-card h2 {
+    margin-bottom: 4px;
+}
+
+.info-card p {
+    margin: 0;
+    color: var(--text-sub);
+    font-size: 15px;
+}
+
+/* 분석 중 화면 */
+.loading {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.96);
+    text-align: center;
+}
+
+.loading[hidden] {
+    display: none;
+}
+
+.spinner {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 12px;
+    border: 5px solid var(--green-light);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation-duration: 3s;
+    }
+}
+
+.loading strong {
+    font-size: 20px;
+}
+
+/* ---------- 점수와 단계 ---------- */
+
+.score-block {
+    text-align: center;
+}
+
+.score-block .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.score-number {
+    margin: 4px 0 8px;
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.score-number small {
+    margin-left: 4px;
+    color: var(--text-sub);
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.score-bar {
+    height: 12px;
+    max-width: 280px;
+    margin: 0 auto 14px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #e9eeeb;
+}
+
+.score-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 6px;
+}
+
+.level-low { color: var(--green-dark); }
+.level-medium { color: var(--amber); }
+.level-high { color: var(--red); }
+
+.score-bar .level-low { background: var(--green); }
+.score-bar .level-medium { background: #f0a020; }
+.score-bar .level-high { background: var(--red); }
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+.badge.level-low { background: var(--green-light); }
+.badge.level-medium { background: var(--amber-light); }
+.badge.level-high { background: var(--red-light); }
+
+.help {
+    margin: 12px 0 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #f3f8f5;
+    color: var(--text-sub);
+    font-size: 14px;
+    text-align: left;
+}
+
+.help-toggle,
+.help-toggle:hover {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1.5px solid var(--text-sub);
+    border-radius: 50%;
+    background: none;
+    color: var(--text-sub);
+    font: 700 15px/1 serif;
+    cursor: pointer;
+}
+
+/* ---------- 결과 탭과 히트맵 ---------- */
+
+.tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--line);
+}
+
+.tabs button,
+.tabs button:hover {
+    padding: 12px 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--text-sub);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tabs button[aria-selected="true"] {
+    border-bottom-color: var(--green);
+    color: var(--green-dark);
+}
+
+.stage {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin: 16px auto 0;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #eef2ef;
+}
+
+.stage img {
+    display: block;
+    max-width: 100%;
+    max-height: 420px;
+}
+
+.stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.legend-bar {
+    flex: 1;
+    min-width: 140px;
+}
+
+.legend-bar > span {
+    display: block;
+    height: 10px;
+    border-radius: 5px;
+    background: linear-gradient(to right, rgba(124, 58, 237, 0.05), rgb(124, 58, 237));
+}
+
+.legend-bar div {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-sub);
+    font-size: 12px;
+}
+
+.opacity-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    color: var(--text-sub);
+    font-size: 14px;
+}
+
+.opacity-control input {
+    flex: 1;
+    accent-color: var(--violet);
+}
+
+.meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    margin: 0;
+    font-size: 15px;
+}
+
+.meta dt {
+    color: var(--green-dark);
+    font-weight: 700;
+}
+
+.meta dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- 분석기록 ---------- */
+
+.segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+.segmented a {
+    padding: 10px 4px;
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 15px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.segmented a.active {
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-weight: 700;
+}
+
+.list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.list-header h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.list-header strong {
+    color: var(--green);
+}
+
+.list-header select {
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+}
+
+.record-list {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    list-style: none;
+}
+
+.record-list li + li {
+    border-top: 1px solid var(--line);
+}
+
+.record-list a {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.record-list img {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #eef2ef;
+}
+
+.record-list .name {
+    display: block;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.record-list .date {
+    color: var(--text-sub);
+    font-size: 13px;
+}
+
+.record-list .badge {
+    flex-direction: column;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.empty {
+    padding: 32px 16px;
+    border-radius: 16px;
+    background: #f3f8f5;
+    text-align: center;
+}
+
+.empty p {
+    margin: 0 0 16px;
+    color: var(--text-sub);
+}
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+}
+
+.pagination a {
+    color: var(--green-dark);
+    font-weight: 700;
+}
+
+.summary {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+}
+
+.summary .summary-rows {
+    width: 100%;
+}
+
+.donut {
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: conic-gradient(var(--green) calc(var(--percent) * 1%), #cfeedd 0);
+}
+
+.donut div {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: #f3f8f5;
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.donut strong {
+    font-size: 22px;
+}
+
+.summary-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+}
+
+.summary-rows li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+}
+
+.summary-rows li + li {
+    border-top: 1px solid var(--line);
+}
+
+.summary-rows .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.dot.level-low { background: var(--green); }
+.dot.level-medium { background: #f0a020; }
+.dot.level-high { background: var(--red); }
+
+.summary-rows strong {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+/* ---------- 마이페이지 ---------- */
+
+.credit-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.credit-card > svg {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.4;
+}
+
+.credit-card p {
+    margin: 0;
+    font-weight: 700;
+}
+
+.credit-card .big {
+    color: var(--green);
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.pro-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--green);
+    color: #fff;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.rows {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+.rows > * + * {
+    border-top: 1px solid var(--line);
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 54px;
+    padding: 0 16px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.row .value {
+    overflow: hidden;
+    color: var(--text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+a.row::after,
+details.row-details > summary::after {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-top: 2px solid var(--text-sub);
+    border-right: 2px solid var(--text-sub);
+    transform: rotate(45deg);
+}
+
+details.row-details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 54px;
+    padding: 0 16px;
+    list-style: none;
+    cursor: pointer;
+}
+
+details.row-details > summary::-webkit-details-marker {
+    display: none;
+}
+
+details.row-details[open] > summary::after {
+    transform: rotate(135deg);
+}
+
+details.row-details > form {
+    padding: 4px 16px 16px;
+}
+
+.row.danger,
+details.danger > summary {
+    color: var(--error);
+}
+
+.copy-button,
+.copy-button:hover {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-sub);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.plan {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    background: var(--green-light);
+}
+
+.plan > svg {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 10px;
+    border-radius: 12px;
+    background: #fff;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.plan strong {
+    display: block;
+    color: var(--green-dark);
+    font-size: 17px;
+}
+
+.plan .state {
+    margin-left: auto;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--green-dark);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------- 구독 ---------- */
+
+.demo-banner {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--amber-light);
+    color: #6b4000;
+    font-size: 14px;
+}
+
+.price-table {
+    margin: 0;
+}
+
+.price-table .row {
+    min-height: 50px;
+}
+
+.price-table dt {
+    color: var(--text-sub);
+}
+
+.price-table dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    margin-bottom: 8px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    cursor: pointer;
+}
+
+.option:has(input:checked) {
+    border-color: var(--green);
+    background: var(--green-light);
+}
+
+.option input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--green);
+}
+
+.notes {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    color: var(--text-sub);
+    font-size: 14px;
+}
+
+/* ---------- 소개, 매뉴얼, 방침 ---------- */
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+}
+
+.feature-grid div {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.feature-grid svg {
+    width: 64px;
+    height: 64px;
+    padding: 14px;
+    border-radius: 18px;
+    background: var(--green-light);
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+.steps li {
+    position: relative;
+    margin-bottom: 14px;
+    padding: 18px 18px 18px 64px;
+    border-radius: 16px;
+    background: #f3f8f5;
+    counter-increment: step;
+}
+
+.steps li::before {
+    content: counter(step);
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    font-weight: 800;
+}
+
+.steps h2 {
+    margin: 2px 0 4px;
+    font-size: 18px;
+}
+
+.steps p {
+    margin: 0;
+    color: var(--text-sub);
+}
+
+.slogan {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.slogan span {
+    color: var(--green);
+}
+
+.policy h2 {
+    margin: 28px 0 8px;
+    font-size: 18px;
+}
+
+.policy p,
+.policy li {
+    color: var(--text-sub);
+}
+
+.policy table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.policy th,
+.policy td {
+    padding: 8px;
+    border: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+}
+
+.policy th {
+    background: #f3f8f5;
+}
+
+/* ======================================================
+   목업 디자인 맞춤
+   ====================================================== */
+
+/* 오른쪽 위와 아래 모서리의 연한 초록 배경 무늬 */
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at calc(50% + 230px) -20px, #eaf7ef 0 230px, transparent 231px),
+        radial-gradient(circle at calc(50% - 300px) calc(100% + 120px), #eef8f2 0 220px, transparent 221px),
+        radial-gradient(circle at calc(50% + 300px) calc(100% + 120px), #eef8f2 0 200px, transparent 201px),
+        #fff;
+    background-attachment: fixed;
+}
+
+.page,
+.app-header {
+    background: transparent;
+}
+
+.app-header {
+    border-bottom: 0;
+}
+
+.app-header .icon-button svg {
+    width: 30px;
+    height: 30px;
+}
+
+.title-logo {
+    margin: 0;
+    color: var(--text);
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.title-logo span {
+    color: var(--green);
+}
+
+/* 홈 상단 */
+.home-hero {
+    position: relative;
+    padding-top: 8px;
+}
+
+.home-hero .title-logo {
+    font-size: 40px;
+    line-height: 1.2;
+}
+
+.home-hero .sub {
+    margin: 8px 0 0;
+    font-size: 16px;
+}
+
+.home-hero .hero-art {
+    position: absolute;
+    top: -24px;
+    right: -6px;
+    width: 128px;
+}
+
+.hero-art {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hero-art .accent,
+.hero-art .check {
+    stroke: var(--green);
+    stroke-width: 3.4;
+}
+
+.hero-art .fill {
+    fill: var(--green);
+    stroke: var(--text);
+}
+
+.hero-art .fill-light {
+    fill: #bfe8cf;
+    stroke: var(--text);
+}
+
+/* 소개·매뉴얼 상단: 제목 왼쪽, 그림 오른쪽 */
+.page-hero {
+    display: grid;
+    grid-template-columns: 1fr 96px;
+    align-items: center;
+    gap: 8px;
+}
+
+.page-hero h1 {
+    font-size: 34px;
+}
+
+.page-hero .sub {
+    margin: 0;
+}
+
+.page-hero .hero-art {
+    width: 96px;
+}
+
+/* 업로드 박스 */
+.upload-zone {
+    min-height: 240px;
+    border: 1.5px dashed var(--green);
+    border-radius: 22px;
+    background: #f1faf4;
+}
+
+.upload-empty {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+}
+
+.upload-zone svg {
+    width: 72px;
+    height: 72px;
+    stroke-width: 2.4;
+}
+
+.upload-zone svg .filled {
+    fill: var(--green);
+    stroke: none;
+}
+
+.upload-zone strong {
+    margin-top: 8px;
+    color: #123d24;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.upload-hint {
+    color: var(--green);
+    font-size: 15px;
+}
+
+.button.pill {
+    width: fit-content;
+    min-width: 240px;
+    margin: 0 auto;
+    padding: 0 32px;
+    font-size: 18px;
+}
+
+.button.pill svg {
+    width: 28px;
+    height: 28px;
+    margin-right: 12px;
+}
+
+/* 왼쪽 아이콘과 내용을 세로선으로 나누는 안내 카드 */
+.info-card.divided {
+    align-items: center;
+    background: #eef6f1;
+}
+
+.info-card.divided > svg {
+    width: 56px;
+    height: 56px;
+    padding-right: 16px;
+    box-sizing: content-box;
+    border-right: 2px solid var(--green);
+}
+
+.info-card .line-icon,
+.info-card.divided > .line-icon {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 1;
+}
+
+.info-card h2 {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+/* 결과 */
+.score-block .label {
+    font-size: 20px;
+}
+
+.score-number {
+    font-size: 76px;
+    letter-spacing: -2px;
+}
+
+.score-number small {
+    margin-left: 2px;
+    color: inherit;
+    font-size: 52px;
+    font-weight: 800;
+}
+
+.score-bar span.level-low,
+.score-bar span.level-medium,
+.score-bar span.level-high {
+    background: linear-gradient(to right, var(--green-dark), var(--green));
+}
+
+.score-bar span.level-medium {
+    background: linear-gradient(to right, #c77800, #f0a020);
+}
+
+.score-bar span.level-high {
+    background: linear-gradient(to right, #a51d1d, #e53935);
+}
+
+.help-toggle,
+.help-toggle:hover {
+    border-color: var(--text);
+    color: var(--text);
+}
+
+.legend {
+    flex-wrap: nowrap;
+    margin-top: 14px;
+    font-size: 15px;
+}
+
+.legend > strong {
+    white-space: nowrap;
+}
+
+.legend-bar > span {
+    background: linear-gradient(to right, #3b3bff, #00c8ff, #3fe07a, #ffe14d, #ff7a1a, #ff2020);
+}
+
+/* 분석기록 */
+.record-list .badge {
+    min-width: 118px;
+}
+
+/* 마이페이지 */
+.info-dot {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-left: 4px;
+    border: 1.5px solid var(--text-sub);
+    border-radius: 50%;
+    color: var(--text-sub);
+    font: 700 12px/1 serif;
+    vertical-align: middle;
+    cursor: help;
+}
+
+.plain-select {
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+}
+
+/* 구독 */
+.plan-card {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: #eef8f2;
+}
+
+.plan-card > svg {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    padding: 16px;
+    border-radius: 16px;
+    background: #d9f1e2;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.plan-card strong {
+    color: var(--green);
+    font-size: 22px;
+}
+
+.plan-card .state {
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.plan-card p {
+    margin: 4px 0 0;
+    color: var(--text-sub);
+    font-size: 15px;
+}
+
+.option-icon {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+}
+
+.pay-chip {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 26px;
+    border-radius: 13px;
+    background: #eef2ef;
+    color: var(--text-sub);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.coupon-row,
+.coupon-row:hover {
+    width: 100%;
+    margin-top: 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    justify-content: flex-start;
+}
+
+.coupon-row::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    border-top: 2px solid var(--text-sub);
+    border-right: 2px solid var(--text-sub);
+    transform: rotate(45deg);
+}
+
+/* 사용 매뉴얼: 단계마다 오른쪽에 작은 휴대폰 화면 */
+.manual-steps li {
+    display: grid;
+    grid-template-columns: 1fr 104px;
+    gap: 12px;
+    align-items: start;
+    min-height: 150px;
+    margin-bottom: 30px;
+    padding-bottom: 0;
+    overflow: hidden;
+}
+
+.manual-steps li + li::after {
+    content: "";
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    border-right: 2px solid var(--green);
+    border-bottom: 2px solid var(--green);
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.manual-steps li {
+    overflow: visible;
+}
+
+.manual-steps li::before {
+    background: var(--green);
+}
+
+.manual-steps h2 {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.mini-phone {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 8px;
+    height: 132px;
+    padding: 12px 10px 0;
+    border: 3px solid var(--text);
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    background: #fff;
+}
+
+.mini-logo {
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.mini-logo span {
+    color: var(--green);
+}
+
+.mini-upload {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 70px;
+    border: 1.5px dashed var(--green);
+    border-radius: 10px;
+}
+
+.mini-upload svg {
+    width: 36px;
+    height: 36px;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 3;
+}
+
+.mini-search {
+    width: 34px;
+    height: 34px;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 2.4;
+}
+
+.mini-bar {
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: #e4ebe7;
+}
+
+.mini-bar span {
+    display: block;
+    width: 55%;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--green);
+}
+
+.mini-text {
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.mini-result {
+    display: grid;
+    width: 100%;
+    padding: 8px;
+    border-radius: 10px;
+    background: var(--red-light);
+    text-align: center;
+}
+
+.mini-result b {
+    color: var(--red);
+    font-size: 11px;
+}
+
+.mini-result small {
+    font-size: 10px;
+}
+
+.mini-heatmap {
+    width: 100%;
+    height: 90px;
+    margin-top: 10px;
+    border-radius: 10px;
+    background:
+        radial-gradient(circle at 60% 55%, #ff2020 0 6px, #ffe14d 12px, #3fe07a 20px, rgba(0, 200, 255, 0.5) 28px, transparent 34px),
+        repeating-radial-gradient(circle at 30% 40%, #b5541c 0 5px, #d9762b 6px 10px);
+}
+
+.legend-bar div {
+    margin-top: 4px;
+    line-height: 1.2;
+}
+
+/* 안내 팝업 */
+.notice-dialog {
+    width: min(86vw, 340px);
+    padding: 28px 24px 24px;
+    border: 0;
+    border-radius: 24px;
+    color: var(--text);
+    text-align: center;
+}
+
+.notice-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.notice-dialog > svg {
+    width: 64px;
+    height: 64px;
+    padding: 14px;
+    border-radius: 18px;
+    background: #d9f1e2;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.notice-dialog h2 {
+    margin: 12px 0 8px;
+    font-size: 20px;
+}
+
+.notice-dialog p {
+    margin: 0 0 20px;
+    color: var(--text-sub);
+}

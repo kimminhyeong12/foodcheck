@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>DeliverReal Pro - DeliverReal</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('pro', true)}"></th:block>
+<main class="page wide-gap">
+    <section>
+        <h1>구독하기</h1>
+        <p class="sub">DeliverReal Pro로<br>더 정확한 분석과 다양한 기능을 이용해보세요.</p>
+    </section>
+
+    <section class="card plan-card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8l4.5 4 4-6 4 6 4.5-4-2 10h-13z"/></svg>
+        <div>
+            <strong>DeliverReal Pro (월간) <span class="state" th:if="${member.pro}">구독 중</span></strong>
+            <p>AI 조작 탐지, 고급 분석 리포트, 우선 분석 처리 등 모든 Pro 기능을 이용할 수 있어요.</p>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="section-title" style="margin-top: 0">구독 요금</h2>
+        <dl class="rows price-table">
+            <div class="row"><dt>월 구독료</dt><dd><strong th:text="'₩' + ${#numbers.formatInteger(price, 1, 'COMMA')}">₩9,900</strong> /월</dd></div>
+            <div class="row">
+                <dt>다음 결제일</dt>
+                <dd th:text="${#temporals.format(member.pro ? member.proNextBillingDate : nextBillingDate, 'yyyy년 M월 d일')}">2026년 12월 28일</dd>
+            </div>
+            <div class="row"><dt>결제 주기</dt><dd>매월 자동 결제</dd></div>
+        </dl>
+    </section>
+
+    <div th:unless="${member.pro}">
+        <h2 class="section-title" style="margin-top: 0">결제 수단 선택</h2>
+        <label class="option">
+            <input type="radio" name="method" value="card" checked>
+            <svg class="option-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+            신용카드 / 체크카드
+        </label>
+        <label class="option"><input type="radio" name="method" value="kakaopay"><span class="pay-chip">pay</span>카카오페이</label>
+        <label class="option"><input type="radio" name="method" value="naverpay"><span class="pay-chip">pay</span>네이버페이</label>
+        <label class="option"><input type="radio" name="method" value="applepay"><span class="pay-chip">pay</span>Apple Pay</label>
+
+        <button class="row coupon-row" type="button"
+                data-open-dialog>
+            <svg class="option-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>
+            쿠폰 / 프로모션 코드
+        </button>
+
+        <label class="check" style="margin-top: 20px">
+            <input type="checkbox" name="agreed" value="true">
+            <span><strong>아래 내용을 확인하였으며, 구독에 동의합니다.</strong></span>
+        </label>
+        <ul class="notes">
+            <li>매월 자동으로 결제되며, 언제든지 구독을 해지할 수 있습니다.</li>
+            <li>구독 해지 시 다음 결제일부터 요금이 청구되지 않습니다.</li>
+            <li>유료 서비스 이용약관 및 <a th:href="@{/privacy}" target="_blank">개인정보 처리방침</a>에 동의합니다.</li>
+        </ul>
+
+        <button class="button" type="button" style="margin-top: 20px" data-open-dialog
+                th:text="'₩' + ${#numbers.formatInteger(price, 1, 'COMMA')} + '로 구독하기'">₩9,900로 구독하기</button>
+    </div>
+
+    <form th:if="${member.pro}" th:action="@{/pro/cancel}" method="post"
+          onsubmit="return confirm('구독을 해지할까요? 남은 크레딧은 그대로 유지돼요.');">
+        <button class="button outline" type="submit">구독 해지</button>
+    </form>
+</main>
+
+<!-- 결제 기능은 아직 없어서 구독하기를 누르면 안내만 보여준다 -->
+<dialog class="notice-dialog" id="comingSoon" aria-labelledby="comingSoonTitle">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8l4.5 4 4-6 4 6 4.5-4-2 10h-13z"/></svg>
+    <h2 id="comingSoonTitle">DeliverReal Pro 준비 중이에요</h2>
+    <p>결제와 Pro 기능은 서비스 확장에 맞춰 곧 제공될 예정이에요.<br>지금은 무료 분석을 이용해주세요.</p>
+    <form method="dialog">
+        <button class="button" type="submit">확인</button>
+    </form>
+</dialog>
+<script>
+    const comingSoon = document.getElementById("comingSoon");
+    document.querySelectorAll("[data-open-dialog]").forEach((button) =>
+        button.addEventListener("click", () => comingSoon.showModal()));
+    // 바깥의 어두운 영역을 누르면 닫는다
+    comingSoon.addEventListener("click", (event) => {
+        if (event.target === comingSoon) {
+            comingSoon.close();
+        }
+    });
+</script>
+</body>
+</html>

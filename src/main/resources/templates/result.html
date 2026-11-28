@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>분석 결과 - DeliverReal</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('result', false)}"></th:block>
+<main class="page wide-gap" th:with="level=${analysis.level}">
+    <section class="score-block">
+        <p class="label">
+            AI 조작 가능성
+            <button class="help-toggle" type="button" aria-expanded="false" aria-controls="scoreHelp"
+                    aria-label="설명 보기">i</button>
+        </p>
+        <p class="score-number" th:classappend="'level-' + ${level.cssClass}">
+            <span th:text="${analysis.score}">37</span><small>%</small>
+        </p>
+        <div class="score-bar" role="img" th:aria-label="'AI 조작 가능성 ' + ${analysis.score} + '퍼센트'">
+            <span th:class="'level-' + ${level.cssClass}" th:style="'width:' + ${analysis.score} + '%'"></span>
+        </div>
+        <span class="badge" th:classappend="'level-' + ${level.cssClass}" th:text="${level.title}">조작 가능성 낮음</span>
+        <div class="help" id="scoreHelp" hidden>
+            AI가 사진 전체를 분석해 조작되었을 가능성을 0~100%로 나타낸 값이에요.
+            0~39% 낮음, 40~69% 중간, 70% 이상 높음으로 구분해요.
+        </div>
+    </section>
+
+    <section>
+        <div class="tabs" role="tablist">
+            <button type="button" role="tab" id="tabVisual" aria-selected="true" aria-controls="stagePanel">분석 시각화</button>
+            <button type="button" role="tab" id="tabPhoto" aria-selected="false" aria-controls="stagePanel">원본 사진</button>
+        </div>
+        <div id="stagePanel" role="tabpanel">
+            <div class="stage">
+                <img id="photo" th:src="@{/analyses/{id}/photo(id=${analysis.id})}" alt="분석한 음식 사진">
+                <canvas id="heatmap" role="img" aria-label="AI 조작 가능성 히트맵"></canvas>
+            </div>
+            <div class="legend" id="visualControls">
+                <strong>AI 조작 가능성 (히트맵)</strong>
+                <div class="legend-bar" aria-hidden="true">
+                    <span></span>
+                    <div><span>낮음</span><span>높음</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="button-stack">
+        <button class="button" type="button" id="downloadButton">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            분석 결과 이미지 다운로드
+        </button>
+        <a class="button outline" th:href="@{/}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v5h-5"/></svg>
+            다른 사진으로 다시 분석하기
+        </a>
+        <form class="center" th:action="@{/analyses/{id}/delete(id=${analysis.id})}" method="post"
+              onsubmit="return confirm('이 분석기록과 사진을 삭제할까요? 되돌릴 수 없어요.');">
+            <button class="text-button small" type="submit">이 기록 삭제하기</button>
+        </form>
+    </div>
+</main>
+
+<script th:inline="javascript">
+    window.RESULT = {
+        heatmapUrl: /*[[@{/analyses/{id}/heatmap(id=${analysis.id})}]]*/ "",
+        downloadName: /*[['deliverreal-analysis-' + ${analysis.id} + '.png']]*/ "result.png"
+    };
+</script>
+<script th:src="@{/js/result.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="header(menu, back)">
+    <header class="app-header">
+        <a th:if="${back}" class="icon-button" th:href="@{/}" aria-label="뒤로 가기"
+           onclick="if (history.length > 1) { history.back(); return false; }">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <button th:unless="${back}" class="icon-button" type="button"
+                data-drawer-open aria-controls="drawer" aria-expanded="false" aria-label="메뉴 열기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+
+        <a th:if="${menu != 'home'}" class="header-logo" th:href="@{/}">Deliver<span>Real</span></a>
+        <span th:if="${menu == 'home'}"></span>
+
+        <a class="icon-button" th:href="${loginUsername != null} ? @{/mypage} : @{/login}"
+           th:aria-label="${loginUsername != null} ? '마이페이지' : '로그인'">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/>
+                <path d="M6.2 18.4c1.3-2.4 3.4-3.6 5.8-3.6s4.5 1.2 5.8 3.6"/>
+            </svg>
+        </a>
+    </header>
+
+    <dialog id="drawer" class="drawer" aria-label="전체 메뉴">
+        <div class="drawer-inner">
+            <div class="drawer-top">
+                <a class="header-logo" th:href="@{/}">Deliver<span>Real</span></a>
+                <button class="icon-button" type="button" data-drawer-close aria-label="메뉴 닫기">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+
+            <div class="drawer-account">
+                <th:block th:if="${loginUsername != null}">
+                    <p><strong th:text="${loginUsername}">user</strong> 님</p>
+                    <form th:action="@{/logout}" method="post">
+                        <button class="text-button" type="submit">로그아웃</button>
+                    </form>
+                </th:block>
+                <th:block th:unless="${loginUsername != null}">
+                    <p>로그인하고 사진을 분석해보세요.</p>
+                    <div class="drawer-auth">
+                        <a class="button small" th:href="@{/login}">로그인</a>
+                        <a class="button small outline" th:href="@{/signup}">회원가입</a>
+                    </div>
+                </th:block>
+            </div>
+
+            <nav class="drawer-menu">
+                <a th:href="@{/}" th:classappend="${menu == 'home'} ? 'active'">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
+                    <span>홈</span>
+                </a>
+                <a th:href="@{/about}" th:classappend="${menu == 'about'} ? 'active'">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/>
+                        <path d="M15.5 4.8a3.5 3.5 0 010 6.4M18 14.8c1.8.8 3 2.6 3.5 5.2"/>
+                    </svg>
+                    <span>About us</span>
+                </a>
+                <a th:href="@{/manual}" th:classappend="${menu == 'manual'} ? 'active'">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/>
+                    </svg>
+                    <span>사용 매뉴얼</span>
+                </a>
+                <a th:href="@{/history}" th:classappend="${menu == 'history'} ? 'active'">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3.5" y="4.5" width="17" height="15" rx="2"/>
+                        <circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-5 4 4 2.5-2.5L20 18"/>
+                    </svg>
+                    <span>분석기록</span>
+                </a>
+                <hr>
+                <a class="pro" th:href="@{/pro}" th:classappend="${menu == 'pro'} ? 'active'">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8l4.5 4 4-6 4 6 4.5-4-2 10h-13z"/></svg>
+                    <span>DeliverReal Pro</span>
+                </a>
+            </nav>
+        </div>
+    </dialog>
+
+    <script th:src="@{/js/layout.js}" defer></script>
+</th:block>
+
+</body>
+</html>

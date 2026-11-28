@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>DeliverReal - 배달 음식 사진 조작 확인</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('home', false)}"></th:block>
+<main class="page wide-gap">
+    <p class="alert" th:if="${param.accountDeleted}">회원 탈퇴가 완료되었습니다. 이용해주셔서 감사합니다.</p>
+
+    <section class="home-hero">
+        <svg class="hero-art" viewBox="0 0 140 120" aria-hidden="true">
+            <path class="accent" d="M24 30l10 8M40 14l2 12M10 48l12 2"/>
+            <rect x="46" y="34" width="56" height="40" rx="5"/>
+            <path class="check" d="M62 54l8 8 16-16"/>
+            <path class="fill" d="M34 80h70l-4 6H36z"/>
+            <path d="M34 80h70M104 80l20-38"/>
+            <circle cx="124" cy="38" r="6"/>
+            <circle cx="52" cy="98" r="11"/><circle cx="122" cy="98" r="6"/>
+            <path d="M92 86l6 12h18"/>
+        </svg>
+        <h1 class="title-logo">Deliver<span>Real</span></h1>
+        <p class="sub">배달 음식 사진이 AI로 생성되었거나<br>조작되었을 가능성이 있는지 확인해보세요.</p>
+    </section>
+
+    <section aria-label="사진 업로드">
+        <label class="upload-zone" id="dropZone" for="galleryInput">
+            <span id="emptyState" class="upload-empty">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <rect x="5" y="9" width="32" height="26" rx="4"/><circle cx="14" cy="18" r="3" class="filled"/>
+                    <path d="M7 33l10-10 7 7 4-4 9 7v1H7z" class="filled"/><path d="M40 30v12M34 36h12"/>
+                </svg>
+                <strong>의심되는 음식 사진을 업로드하세요</strong>
+                <span class="upload-hint">JPG, PNG 형식 (최대 10MB)</span>
+            </span>
+            <img id="preview" alt="선택한 음식 사진 미리보기" hidden>
+            <span id="fileName" class="upload-hint" hidden></span>
+        </label>
+        <input id="galleryInput" class="visually-hidden" type="file" accept="image/jpeg,image/png">
+    </section>
+
+    <div class="divider">또는</div>
+
+    <label class="button pill" for="galleryInput">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6" y="6" width="15" height="13" rx="2"/><path d="M3 16V5a2 2 0 012-2h11"/>
+            <circle cx="11" cy="10.5" r="1.5"/><path d="M7 18l5-5 3 3 2-2 4 4"/>
+        </svg>
+        갤러리에서 선택하기
+    </label>
+
+    <!-- 사진을 고른 뒤에 나타나는 분석 버튼 -->
+    <div class="button-stack" id="analyzeArea" hidden>
+        <th:block th:if="${loginUsername != null}">
+            <button class="button" type="button" id="analyzeButton">분석하기</button>
+            <p class="credit-line">
+                남은 분석 횟수 <strong th:text="${credits} + '회'">5회</strong>
+                <a th:if="${credits == 0}" th:href="@{/pro}">· Pro로 횟수 늘리기</a>
+            </p>
+        </th:block>
+        <th:block th:unless="${loginUsername != null}">
+            <a class="button" th:href="@{/login}">로그인하고 분석하기</a>
+            <p class="credit-line">가입하면 무료 분석 5회를 이용할 수 있어요.</p>
+        </th:block>
+    </div>
+    <p id="status" class="status-message" role="status"></p>
+
+    <section class="card info-card divided">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/>
+            <path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+            <h2>왜 확인해야 하나요?</h2>
+            <p>AI로 생성되었거나 과도하게 편집된 음식 사진은 실제 음식의 품질, 안전성, 식당 리뷰에 대한
+                신뢰도를 왜곡할 수 있습니다.</p>
+        </div>
+    </section>
+</main>
+
+<div class="loading" id="loading" hidden role="alertdialog" aria-modal="true" aria-labelledby="loadingTitle">
+    <div class="spinner" aria-hidden="true"></div>
+    <strong id="loadingTitle">조작 여부 분석 중...</strong>
+    <p class="muted">최대 30초 정도 걸릴 수 있어요.<br>화면을 닫지 말고 기다려주세요.</p>
+</div>
+
+<script th:inline="javascript">
+    window.HOME = {
+        analysisUrl: /*[[@{/api/analyses}]]*/ "/api/analyses",
+        loginUrl: /*[[@{/login}]]*/ "/login",
+        credits: /*[[${credits}]]*/ null
+    };
+</script>
+<script th:src="@{/js/home.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>마이페이지 - DeliverReal</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('mypage', true)}"></th:block>
+<main class="page">
+    <h1>마이페이지</h1>
+    <p class="alert" th:if="${message}" th:text="${message}">변경했습니다.</p>
+
+    <section class="card credit-card" style="margin-top: 16px">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="9.5" r="3.5"/>
+            <path d="M5.5 18.5c1.5-2.8 3.9-4.2 6.5-4.2s5 1.4 6.5 4.2"/>
+        </svg>
+        <div>
+            <p>남은 유료 크레딧 <span class="info-dot" title="분석 1회에 1크레딧이 사용돼요. 가입 시 5회가 무료로 제공돼요." aria-label="분석 1회에 1크레딧이 사용돼요. 가입 시 5회가 무료로 제공돼요.">i</span></p>
+            <p class="big" th:text="${#numbers.formatInteger(member.credits, 1, 'COMMA')} + '회'">5회</p>
+        </div>
+    </section>
+
+    <h2 class="section-title">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+        계정 정보
+    </h2>
+    <div class="rows">
+        <div class="row">
+            <span>내 아이디</span>
+            <span style="display: flex; gap: 8px; align-items: center; min-width: 0">
+                <span class="value" id="username" th:text="${member.username}">deliverreal_user</span>
+                <button class="copy-button" type="button" id="copyButton">복사</button>
+            </span>
+        </div>
+    </div>
+
+    <h2 class="section-title">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        개인정보 관리
+    </h2>
+    <div class="rows">
+        <details class="row-details" th:open="${openSection == 'email'}">
+            <summary>
+                <span>이메일</span>
+                <span class="value muted" style="margin-left: auto" th:text="${member.email}">user@example.com</span>
+            </summary>
+            <form th:action="@{/mypage/email}" th:object="${emailForm}" method="post" novalidate>
+                <div class="field">
+                    <label for="email">새 이메일</label>
+                    <input id="email" type="email" th:field="*{email}" autocomplete="email">
+                    <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                </div>
+                <div class="field">
+                    <label for="emailPassword">현재 비밀번호</label>
+                    <input id="emailPassword" type="password" th:field="*{currentPassword}"
+                           autocomplete="current-password">
+                    <p class="error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></p>
+                </div>
+                <button class="button small" type="submit">이메일 변경</button>
+            </form>
+        </details>
+        <details class="row-details" th:open="${openSection == 'password'}">
+            <summary><span>비밀번호 변경</span></summary>
+            <form th:action="@{/mypage/password}" th:object="${passwordForm}" method="post" novalidate>
+                <div class="field">
+                    <label for="currentPassword">현재 비밀번호</label>
+                    <input id="currentPassword" type="password" th:field="*{currentPassword}"
+                           autocomplete="current-password">
+                    <p class="error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></p>
+                </div>
+                <div class="field">
+                    <label for="newPassword">새 비밀번호</label>
+                    <input id="newPassword" type="password" th:field="*{newPassword}" autocomplete="new-password">
+                    <p class="hint">8~64자</p>
+                    <p class="error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></p>
+                </div>
+                <div class="field">
+                    <label for="newPasswordConfirm">새 비밀번호 확인</label>
+                    <input id="newPasswordConfirm" type="password" th:field="*{newPasswordConfirm}"
+                           autocomplete="new-password">
+                    <p class="error" th:if="${#fields.hasErrors('newPasswordConfirm')}"
+                       th:errors="*{newPasswordConfirm}"></p>
+                </div>
+                <button class="button small" type="submit">비밀번호 변경</button>
+            </form>
+        </details>
+        <a class="row" th:href="@{/privacy}">개인정보 처리방침</a>
+    </div>
+
+    <h2 class="section-title">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        정기결제
+    </h2>
+    <div class="rows" th:if="${member.pro}">
+        <div class="plan">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8l4.5 4 4-6 4 6 4.5-4-2 10h-13z"/></svg>
+            <div>
+                <strong>DeliverReal Pro (월간)</strong>
+                <span class="small" th:text="'다음 결제일: ' + ${#temporals.format(member.proNextBillingDate, 'yyyy년 M월 d일')}">
+                    다음 결제일: 2026년 12월 28일</span>
+            </div>
+            <span class="state">구독 중</span>
+        </div>
+        <a class="row" th:href="@{/pro}">구독 상세보기</a>
+        <a class="row" th:href="@{/pro}">결제수단 관리</a>
+        <form th:action="@{/pro/cancel}" method="post"
+              onsubmit="return confirm('구독을 해지할까요? 남은 분석 횟수는 그대로 유지돼요.');">
+            <button class="row text-button" type="submit"
+                    style="width: 100%; text-decoration: none; color: var(--text)">구독 해지</button>
+        </form>
+    </div>
+    <div class="card center" th:unless="${member.pro}">
+        <p style="margin: 0"><strong>아직 구독 중인 상품이 없어요</strong></p>
+        <p class="muted small" style="margin: 4px 0 16px">DeliverReal Pro로 더 많은 분석과 혜택을 이용해보세요.</p>
+        <a class="button" th:href="@{/pro}">프로 구독 시작하기 ›</a>
+    </div>
+
+    <h2 class="section-title">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+        언어 설정
+    </h2>
+    <div class="rows">
+        <label class="row" for="language"><span>언어</span>
+            <select id="language" class="plain-select" aria-label="언어"><option selected>한국어</option></select>
+        </label>
+    </div>
+
+    <form th:action="@{/logout}" method="post" style="margin-top: 28px">
+        <button class="button outline" type="submit">로그아웃</button>
+    </form>
+
+    <div class="rows" style="margin-top: 16px">
+        <details class="row-details danger" th:open="${openSection == 'delete'}">
+            <summary><span>회원 탈퇴</span></summary>
+            <form th:action="@{/mypage/delete}" th:object="${deleteForm}" method="post" novalidate>
+                <p class="muted small">탈퇴하면 계정과 모든 분석기록(사진 포함)이 바로 삭제되며 되돌릴 수 없어요.</p>
+                <div class="field">
+                    <label for="deletePassword">현재 비밀번호</label>
+                    <input id="deletePassword" type="password" th:field="*{currentPassword}"
+                           autocomplete="current-password">
+                    <p class="error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></p>
+                </div>
+                <div class="field">
+                    <label class="check">
+                        <input type="checkbox" th:field="*{confirmed}">
+                        <span>위 내용을 확인했습니다.</span>
+                    </label>
+                    <p class="error" th:if="${#fields.hasErrors('confirmed')}" th:errors="*{confirmed}"></p>
+                </div>
+                <button class="button small" type="submit" style="background: var(--error)">탈퇴하기</button>
+            </form>
+        </details>
+    </div>
+</main>
+<script>
+    // 아이디 복사
+    document.getElementById("copyButton").addEventListener("click", async function () {
+        const button = this;
+        try {
+            await navigator.clipboard.writeText(document.getElementById("username").textContent);
+            button.textContent = "복사됨";
+        } catch {
+            button.textContent = "복사 실패";
+        }
+        setTimeout(() => { button.textContent = "복사"; }, 1500);
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+python-multipart
+numpy
+Pillow
+torch>=2.5
+yacs

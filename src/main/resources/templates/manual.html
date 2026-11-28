@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>사용 매뉴얼 - DeliverReal</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('manual', true)}"></th:block>
+<main class="page wide-gap">
+    <section class="page-hero">
+        <div>
+            <h1>사용 매뉴얼</h1>
+            <p class="sub">DeliverReal을 처음 사용하시나요?<br>아래 단계에 따라 쉽게 이용해보세요.</p>
+        </div>
+        <svg class="hero-art" viewBox="0 0 120 100" aria-hidden="true">
+            <path class="accent" d="M14 22l8 6M26 10l2 10M4 36l10 2"/>
+            <path class="fill-light" d="M20 84c14-6 28-6 40 0 12-6 26-6 40 0v6c-14-6-28-6-40 0-12-6-26-6-40 0z"/>
+            <path d="M20 36c14-6 28-6 40 0v48c-12-6-26-6-40 0zM60 36c12-6 26-6 40 0v48c-14-6-28-6-40 0z"/>
+            <path d="M32 50c6-2 12-2 18 1M32 58c6-2 12-2 18 1"/>
+        </svg>
+    </section>
+
+    <ol class="steps manual-steps">
+        <li>
+            <div>
+                <h2>사진 업로드</h2>
+                <p>홈 화면에서 조작이 의심되는 배달 음식 사진을 업로드하세요.</p>
+            </div>
+            <div class="mini-phone" aria-hidden="true">
+                <span class="mini-logo">Deliver<span>Real</span></span>
+                <span class="mini-upload">
+                    <svg viewBox="0 0 48 48"><rect x="5" y="9" width="32" height="26" rx="4"/><circle cx="14" cy="18" r="3"/><path d="M6 32l10-9 7 6 5-4 9 8M40 30v12M34 36h12"/></svg>
+                </span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <h2>AI 조작 여부 분석</h2>
+                <p>DeliverReal의 인공지능이 사진을 분석하여 조작 여부를 검토합니다.</p>
+            </div>
+            <div class="mini-phone" aria-hidden="true">
+                <span class="mini-logo">Deliver<span>Real</span></span>
+                <svg class="mini-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+                <span class="mini-bar"><span></span></span>
+                <span class="mini-text">조작 여부 분석 중...</span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <h2>분석 결과 확인</h2>
+                <p>조작 여부 결과와 신뢰도(확률)를 확인할 수 있습니다.</p>
+            </div>
+            <div class="mini-phone" aria-hidden="true">
+                <span class="mini-logo">Deliver<span>Real</span></span>
+                <span class="mini-result"><b>조작 가능성 높음</b><small>신뢰도 92%</small></span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <h2>히트맵 다운로드</h2>
+                <p>조작이 의심되는 영역이 표시된 히트맵 이미지를 다운로드하여 증빙 자료로 활용하세요.</p>
+            </div>
+            <div class="mini-phone" aria-hidden="true">
+                <span class="mini-heatmap"></span>
+            </div>
+        </li>
+    </ol>
+
+    <section class="card info-card">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="line-icon">
+            <circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/>
+        </svg>
+        <div>
+            <h2>히트맵이란?</h2>
+            <p>AI가 조작으로 의심한 영역을 색상으로 표시한 이미지입니다.</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

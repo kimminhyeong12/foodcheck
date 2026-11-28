@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>분석기록 - DeliverReal</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('history', true)}"></th:block>
+<main class="page wide-gap">
+    <section>
+        <h1>분석기록</h1>
+        <p class="sub">지금까지 분석한 사진과 결과를 확인하고, 조작 의심 패턴을 살펴보세요.</p>
+    </section>
+
+    <p class="alert" th:if="${message}" th:text="${message}">삭제했습니다.</p>
+
+    <nav class="segmented" aria-label="기록 종류">
+        <a th:each="f : ${filters}" th:href="@{/history(filter=${f.param}, sort=${sort})}"
+           th:classappend="${f == filter} ? 'active'" th:attr="aria-current=${f == filter} ? 'page' : null"
+           th:text="${f.label}">전체 기록</a>
+    </nav>
+
+    <div class="list-header">
+        <h2>총 <strong th:text="${page.totalElements}">0</strong>건의 분석 기록</h2>
+        <form th:action="@{/history}" method="get">
+            <input type="hidden" name="filter" th:value="${filter.param}">
+            <label class="visually-hidden" for="sort">정렬</label>
+            <select id="sort" name="sort" onchange="this.form.submit()">
+                <option value="latest" th:selected="${sort == 'latest'}">최신순</option>
+                <option value="score" th:selected="${sort == 'score'}">점수 높은순</option>
+            </select>
+            <noscript><button type="submit">적용</button></noscript>
+        </form>
+    </div>
+
+    <ul class="record-list" th:unless="${page.empty}">
+        <li th:each="a : ${page.content}">
+            <a th:href="@{/analyses/{id}(id=${a.id})}">
+                <img th:src="@{/analyses/{id}/thumbnail(id=${a.id})}" alt="" loading="lazy">
+                <span style="min-width: 0">
+                    <span class="name" th:text="${a.displayName}">chicken.jpg</span>
+                    <span class="date" th:text="${#temporals.format(a.createdAt, 'yyyy.MM.dd HH:mm')}">2026.11.26 21:14</span>
+                </span>
+                <span class="badge" th:classappend="'level-' + ${a.level.cssClass}">
+                    <span th:text="${a.level.title}">조작 의심 높음</span>
+                    <strong th:text="${a.score} + '%'">92%</strong>
+                </span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="empty" th:if="${page.empty}">
+        <p th:if="${summary.total == 0}">아직 분석한 사진이 없어요.</p>
+        <p th:unless="${summary.total == 0}">이 조건에 맞는 기록이 없어요.</p>
+        <a class="button small" style="display: inline-flex" th:href="@{/}">사진 분석하러 가기</a>
+    </div>
+
+    <nav class="pagination" th:if="${page.totalPages > 1}" aria-label="페이지">
+        <a th:if="${page.hasPrevious()}"
+           th:href="@{/history(filter=${filter.param}, sort=${sort}, page=${page.number - 1})}">‹ 이전</a>
+        <span th:unless="${page.hasPrevious()}"></span>
+        <span class="muted" th:text="${page.number + 1} + ' / ' + ${page.totalPages}">1 / 2</span>
+        <a th:if="${page.hasNext()}"
+           th:href="@{/history(filter=${filter.param}, sort=${sort}, page=${page.number + 1})}">다음 ›</a>
+        <span th:unless="${page.hasNext()}"></span>
+    </nav>
+
+    <section class="card" th:if="${summary.total > 0}">
+        <div class="list-header">
+            <h2>분석 결과 요약</h2>
+            <span class="muted small" th:text="'전체 ' + ${summary.total} + '건 기준'">전체 32건 기준</span>
+        </div>
+        <div class="summary" style="margin-top: 16px">
+            <div class="donut" th:style="'--percent:' + ${summary.suspectPercent()}"
+                 role="img" th:aria-label="'조작 의심 비율 ' + ${summary.suspectPercent()} + '퍼센트'">
+                <div>조작 의심<br>비율<br><strong th:text="${summary.suspectPercent()} + '%'">34%</strong></div>
+            </div>
+            <ul class="summary-rows">
+                <li>
+                    <span class="dot level-high"></span>조작 가능성 높음 (≥ 70%)
+                    <strong th:text="${summary.percent(summary.high)} + '% (' + ${summary.high} + '건)'">25% (8건)</strong>
+                </li>
+                <li>
+                    <span class="dot level-medium"></span>조작 가능성 중간 (40–69%)
+                    <strong th:text="${summary.percent(summary.medium)} + '% (' + ${summary.medium} + '건)'">9% (3건)</strong>
+                </li>
+                <li>
+                    <span class="dot level-low"></span>조작 가능성 낮음 (&lt; 40%)
+                    <strong th:text="${summary.percent(summary.low)} + '% (' + ${summary.low} + '건)'">66% (21건)</strong>
+                </li>
+            </ul>
+        </div>
+    </section>
+</main>
+</body>
+</html>

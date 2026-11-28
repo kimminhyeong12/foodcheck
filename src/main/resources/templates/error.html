@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>오류 - DeliverReal</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('error', true)}"></th:block>
+<main class="page center">
+    <h1 th:text="${status == 404} ? '페이지를 찾을 수 없어요' : '문제가 발생했어요'">문제가 발생했어요</h1>
+    <p class="sub" th:text="${status == 404}
+        ? '주소가 바뀌었거나 삭제된 페이지예요.'
+        : '잠시 후 다시 시도해주세요.'">잠시 후 다시 시도해주세요.</p>
+    <a class="button" th:href="@{/}">홈으로 가기</a>
+</main>
+</body>
+</html>
