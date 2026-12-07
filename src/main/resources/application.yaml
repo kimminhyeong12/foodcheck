@@ -27,6 +27,13 @@ spring:
         hbm2ddl:
           create_namespaces: true
 
+server:
+  # Railway 같은 HTTPS 프록시 뒤에서도 리다이렉트 주소를 https로 만든다
+  forward-headers-strategy: framework
+
 ai:
   base-url: ${AI_BASE_URL:http://127.0.0.1:8000}
   read-timeout: 90s
+ui:
+  # 조작 점수 표시. 지금 모델은 점수를 주지 않으므로 끈다. 점수를 믿을 만한 모델이 나오면 true
+  show-score: ${UI_SHOW_SCORE:false}

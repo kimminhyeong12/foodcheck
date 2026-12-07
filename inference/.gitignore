@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+# 가중치는 배포에 필요한 파일만 저장소에 포함한다
+*.pt
+*.pth
+!weights/food114_B3128.pt

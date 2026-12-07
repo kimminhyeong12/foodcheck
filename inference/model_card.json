@@ -1,0 +1,37 @@
+{
+  "model_id": "pscc_food114_B3128_1207",
+  "checkpoint_sha256": "251aa0d0f1d7d8e334ea4a1c22560d755df336a063fc672c7c8c971020fdd690",
+  "source_job": 3128,
+  "stage": "b",
+  "updates": 1500,
+  "checkpoint_released_for": "backend integration prototype; not production model selection",
+  "production_model_adopted": false,
+  "architecture": "PSCC-Net: HRNet + NLCDetection + DetectionHead",
+  "input_size": [
+    256,
+    256
+  ],
+  "food_training_new_pairs": 114,
+  "food_training_new_images": 228,
+  "total_training_images": 11686,
+  "development_evaluation": {
+    "pairs": 18,
+    "images": 36,
+    "pixel_f1": 0.29516073323617453,
+    "mean_real_positive_area": 0.051926506890190974,
+    "real_fpr": 0.2777777777777778,
+    "auroc": 0.49074074074074076
+  },
+  "final_test_used": false,
+  "ui_image_decision_enabled": false,
+  "map_is_calibrated_probability": false,
+  "preprocessing": "RGB; PIL bilinear resize to256x256; divide255; no normalization; no EXIF transpose",
+  "upstream": "https://github.com/proteus1991/PSCC-Net",
+  "license_file": "PSCC_LICENSE",
+  "vendor_changes": "Two imports changed to package-relative; architecture unchanged. PRETRAINED cleared before strict full state_dict load.",
+  "notes": [
+    "Food development18 has been used for comparison; not independent final test.",
+    "Heatmap is model response; does not confirm editing or foreign-body presence.",
+    "Weights and outputs must be rechecked when replacing the model."
+  ]
+}

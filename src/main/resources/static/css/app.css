@@ -1846,3 +1846,12 @@ body {
     margin: 0 0 20px;
     color: var(--text-sub);
 }
+
+/* 점수를 끈 결과 화면의 안내 문구 */
+.response-notice {
+    margin: 10px 0 0;
+    color: var(--text-sub);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.5;
+}

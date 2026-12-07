@@ -16,9 +16,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class AnalysisPageController {
     private final AnalysisService analysisService;
+    private final ScoreDisplay scoreDisplay;
 
-    public AnalysisPageController(AnalysisService analysisService) {
+    public AnalysisPageController(AnalysisService analysisService, ScoreDisplay scoreDisplay) {
         this.analysisService = analysisService;
+        this.scoreDisplay = scoreDisplay;
     }
 
     @GetMapping("/analyses/{id}")
@@ -56,8 +58,10 @@ public class AnalysisPageController {
                           @RequestParam(defaultValue = "latest") String sort,
                           @RequestParam(defaultValue = "0") int page,
                           Model model) {
-        var historyFilter = HistoryFilter.from(filter);
-        boolean sortByScore = "score".equals(sort);
+        // 점수를 끄면 점수로 거르거나 정렬하지 않는다
+        boolean showScore = scoreDisplay.enabled();
+        var historyFilter = showScore ? HistoryFilter.from(filter) : HistoryFilter.ALL;
+        boolean sortByScore = showScore && "score".equals(sort);
         model.addAttribute("menu", "history");
         model.addAttribute("filters", HistoryFilter.values());
         model.addAttribute("filter", historyFilter);

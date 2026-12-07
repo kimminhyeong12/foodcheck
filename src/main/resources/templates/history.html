@@ -11,12 +11,13 @@
 <main class="page wide-gap">
     <section>
         <h1>분석기록</h1>
-        <p class="sub">지금까지 분석한 사진과 결과를 확인하고, 조작 의심 패턴을 살펴보세요.</p>
+        <p class="sub" th:if="${showScore}">지금까지 분석한 사진과 결과를 확인하고, 조작 의심 패턴을 살펴보세요.</p>
+        <p class="sub" th:unless="${showScore}">지금까지 분석한 사진과 히트맵 결과를 다시 확인해보세요.</p>
     </section>
 
     <p class="alert" th:if="${message}" th:text="${message}">삭제했습니다.</p>
 
-    <nav class="segmented" aria-label="기록 종류">
+    <nav class="segmented" aria-label="기록 종류" th:if="${showScore}">
         <a th:each="f : ${filters}" th:href="@{/history(filter=${f.param}, sort=${sort})}"
            th:classappend="${f == filter} ? 'active'" th:attr="aria-current=${f == filter} ? 'page' : null"
            th:text="${f.label}">전체 기록</a>
@@ -24,7 +25,7 @@
 
     <div class="list-header">
         <h2>총 <strong th:text="${page.totalElements}">0</strong>건의 분석 기록</h2>
-        <form th:action="@{/history}" method="get">
+        <form th:action="@{/history}" method="get" th:if="${showScore}">
             <input type="hidden" name="filter" th:value="${filter.param}">
             <label class="visually-hidden" for="sort">정렬</label>
             <select id="sort" name="sort" onchange="this.form.submit()">
@@ -43,7 +44,8 @@
                     <span class="name" th:text="${a.displayName}">chicken.jpg</span>
                     <span class="date" th:text="${#temporals.format(a.createdAt, 'yyyy.MM.dd HH:mm')}">2026.11.26 21:14</span>
                 </span>
-                <span class="badge" th:classappend="'level-' + ${a.level.cssClass}">
+                <span class="badge" th:if="${showScore and a.hasScore()}"
+                      th:classappend="'level-' + ${a.level.cssClass}">
                     <span th:text="${a.level.title}">조작 의심 높음</span>
                     <strong th:text="${a.score} + '%'">92%</strong>
                 </span>
@@ -67,10 +69,10 @@
         <span th:unless="${page.hasNext()}"></span>
     </nav>
 
-    <section class="card" th:if="${summary.total > 0}">
+    <section class="card" th:if="${showScore and summary.scored() > 0}">
         <div class="list-header">
             <h2>분석 결과 요약</h2>
-            <span class="muted small" th:text="'전체 ' + ${summary.total} + '건 기준'">전체 32건 기준</span>
+            <span class="muted small" th:text="'점수가 있는 ' + ${summary.scored()} + '건 기준'">점수가 있는 32건 기준</span>
         </div>
         <div class="summary" style="margin-top: 16px">
             <div class="donut" th:style="'--percent:' + ${summary.suspectPercent()}"

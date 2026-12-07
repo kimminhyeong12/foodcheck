@@ -1,0 +1,8 @@
+build
+.gradle
+.idea
+.vscode
+.env
+.git
+inference
+tools

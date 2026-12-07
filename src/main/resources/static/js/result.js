@@ -52,16 +52,56 @@
         visualControls.hidden = !visual;
     }
 
+    // 다운로드 이미지 아래 띠에 쓰는 단계별 색 (app.css의 level 색과 같다)
+    const LEVEL_COLORS = { low: "#0b6b39", medium: "#b26a00", high: "#c62828" };
+
+    // 사진 아래에 서비스 이름, 점수(또는 안내 문구), 분석 시각을 그린다
+    function drawFooter(context, width, top, height, scale) {
+        const pad = 16 * scale;
+        const maxWidth = width - pad * 2;
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, top, width, height);
+        context.textBaseline = "top";
+
+        context.fillStyle = "#1d1d1f";
+        context.font = `800 ${15 * scale}px Pretendard, sans-serif`;
+        context.fillText("DeliverReal", pad, top + pad, maxWidth);
+
+        context.font = `700 ${14 * scale}px Pretendard, sans-serif`;
+        if (config.scored) {
+            context.fillStyle = LEVEL_COLORS[config.levelClass] || "#1d1d1f";
+            context.fillText(`AI 조작 가능성 ${config.score}% · ${config.levelTitle}`,
+                pad, top + pad + 22 * scale, maxWidth);
+        } else {
+            context.fillStyle = "#555555";
+            context.fillText("모델 반응 영역입니다. 원본과 비교해 확인하세요.",
+                pad, top + pad + 22 * scale, maxWidth);
+        }
+
+        context.fillStyle = "#888888";
+        context.font = `500 ${12 * scale}px Pretendard, sans-serif`;
+        context.fillText(config.analyzedAt, pad, top + pad + 44 * scale, maxWidth);
+    }
+
     async function download() {
         await photo.decode();
+        await document.fonts.ready; // Pretendard 글꼴이 로드된 뒤 그린다
+        const width = photo.naturalWidth;
+        const height = photo.naturalHeight;
+        // 사진이 커도 글자가 작아 보이지 않도록 폭 400px 기준으로 키운다
+        const scale = width / 400;
+        const footerHeight = Math.round(88 * scale);
+
         const canvas = document.createElement("canvas");
-        canvas.width = photo.naturalWidth;
-        canvas.height = photo.naturalHeight;
+        canvas.width = width;
+        canvas.height = height + footerHeight;
         const context = canvas.getContext("2d");
         context.drawImage(photo, 0, 0);
         if (!heatmap.hidden) {
-            context.drawImage(heatmap, 0, 0, canvas.width, canvas.height);
+            context.drawImage(heatmap, 0, 0, width, height);
         }
+        drawFooter(context, width, height, footerHeight, scale);
+
         canvas.toBlob((blob) => {
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);

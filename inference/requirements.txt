@@ -1,7 +1,8 @@
-fastapi
-uvicorn
-python-multipart
-numpy
-Pillow
-torch>=2.5
-yacs
+# torch는 Dockerfile에서 CPU 전용으로 먼저 설치한다
+torch>=2.7,<3
+yacs==0.1.8
+fastapi==0.115.*
+uvicorn[standard]==0.32.*
+python-multipart==0.0.*
+numpy==2.1.*
+Pillow==11.*

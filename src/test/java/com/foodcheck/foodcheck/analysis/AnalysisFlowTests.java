@@ -22,9 +22,12 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.server.ResponseStatusException;
 
+/** 점수를 켠 상태(ui.show-score=true)의 분석 흐름 */
+@TestPropertySource(properties = "ui.show-score=true")
 class AnalysisFlowTests extends IntegrationTest {
 
     ResultActions analyze(String username, String filename) throws Exception {
@@ -162,6 +165,27 @@ class AnalysisFlowTests extends IntegrationTest {
                 .andExpect(redirectedUrl("/history"));
         assertThat(analysisRepository.count()).isEqualTo(2);
         assertThat(imageRepository.count()).isEqualTo(2);
+    }
+
+    @Test
+    void recordsWithoutScoreStayOutOfScoreFiltersAndSummary() throws Exception {
+        createMember("tester_1");
+        aiReturns(0.92);
+        analyze("tester_1", "high.jpg");
+        when(predictionClient.predict(any()))
+                .thenReturn(new Prediction(null, null, 800, 600, grayPngDataUrl(800, 600)));
+        analyze("tester_1", "noscore.jpg").andExpect(status().isOk());
+
+        // 점수 높은순에서 점수 없는 기록은 맨 뒤
+        String sorted = mvc.perform(get("/history").param("sort", "score").with(user("tester_1")))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(sorted.indexOf("high.jpg")).isLessThan(sorted.indexOf("noscore.jpg"));
+        // 정상 기록에도 들어가지 않고, 요약 비율은 점수가 있는 1건 기준
+        mvc.perform(get("/history").param("filter", "normal").with(user("tester_1")))
+                .andExpect(content().string(containsString("총 <strong>0</strong>건")));
+        mvc.perform(get("/history").with(user("tester_1")))
+                .andExpect(content().string(containsString("점수가 있는 1건 기준")))
+                .andExpect(content().string(containsString("<strong>100%</strong>")));
     }
 
     @Test

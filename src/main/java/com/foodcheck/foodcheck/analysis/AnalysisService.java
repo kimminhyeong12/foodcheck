@@ -82,7 +82,8 @@ public class AnalysisService {
             });
 
             int remaining = memberService.get(username).getCredits();
-            return new AnalysisResult(saved.getId(), saved.getScore(), saved.getLevel().getLabel(),
+            String level = saved.hasScore() ? saved.getLevel().getLabel() : null;
+            return new AnalysisResult(saved.getId(), saved.getScore(), level,
                     "/analyses/" + saved.getId(), remaining);
         } catch (RuntimeException | IOException e) {
             transaction.executeWithoutResult(status -> memberRepository.refundCredit(member.getId()));
@@ -117,7 +118,7 @@ public class AnalysisService {
     public Page<Analysis> history(String username, HistoryFilter filter, boolean sortByScore, int page) {
         var member = memberService.get(username);
         Sort sort = sortByScore
-                ? Sort.by(Sort.Order.desc("score"), Sort.Order.desc("createdAt"))
+                ? Sort.by(Sort.Order.desc("score").nullsLast(), Sort.Order.desc("createdAt"))
                 : Sort.by(Sort.Order.desc("createdAt"));
         var pageable = PageRequest.of(Math.max(page, 0), PAGE_SIZE, sort);
         int suspectFrom = ScoreLevel.MEDIUM.getMinScore();
@@ -135,7 +136,9 @@ public class AnalysisService {
         long high = analysisRepository.countByMemberAndScoreGreaterThanEqual(member, ScoreLevel.HIGH.getMinScore());
         long mediumOrHigh = analysisRepository.countByMemberAndScoreGreaterThanEqual(
                 member, ScoreLevel.MEDIUM.getMinScore());
-        return new HistorySummary(total, high, mediumOrHigh - high, total - mediumOrHigh);
+        // 점수가 없는 기록은 어느 단계에도 넣지 않는다
+        long low = analysisRepository.countByMemberAndScoreLessThan(member, ScoreLevel.MEDIUM.getMinScore());
+        return new HistorySummary(total, high, mediumOrHigh - high, low);
     }
 
     /** 회원 탈퇴 시 그 회원의 기록과 이미지를 모두 지운다. */

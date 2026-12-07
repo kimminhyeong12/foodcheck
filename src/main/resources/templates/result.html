@@ -8,24 +8,39 @@
 </head>
 <body>
 <th:block th:replace="~{fragments/layout :: header('result', false)}"></th:block>
-<main class="page wide-gap" th:with="level=${analysis.level}">
+<main class="page wide-gap"
+      th:with="level=${analysis.level}, scored=${showScore and analysis.hasScore()}">
     <section class="score-block">
-        <p class="label">
-            AI 조작 가능성
-            <button class="help-toggle" type="button" aria-expanded="false" aria-controls="scoreHelp"
-                    aria-label="설명 보기">i</button>
-        </p>
-        <p class="score-number" th:classappend="'level-' + ${level.cssClass}">
-            <span th:text="${analysis.score}">37</span><small>%</small>
-        </p>
-        <div class="score-bar" role="img" th:aria-label="'AI 조작 가능성 ' + ${analysis.score} + '퍼센트'">
-            <span th:class="'level-' + ${level.cssClass}" th:style="'width:' + ${analysis.score} + '%'"></span>
-        </div>
-        <span class="badge" th:classappend="'level-' + ${level.cssClass}" th:text="${level.title}">조작 가능성 낮음</span>
-        <div class="help" id="scoreHelp" hidden>
-            AI가 사진 전체를 분석해 조작되었을 가능성을 0~100%로 나타낸 값이에요.
-            0~39% 낮음, 40~69% 중간, 70% 이상 높음으로 구분해요.
-        </div>
+        <th:block th:if="${scored}">
+            <p class="label">
+                AI 조작 가능성
+                <button class="help-toggle" type="button" aria-expanded="false" aria-controls="scoreHelp"
+                        aria-label="설명 보기">i</button>
+            </p>
+            <p class="score-number" th:classappend="'level-' + ${level.cssClass}">
+                <span th:text="${analysis.score}">37</span><small>%</small>
+            </p>
+            <div class="score-bar" role="img" th:aria-label="'AI 조작 가능성 ' + ${analysis.score} + '퍼센트'">
+                <span th:class="'level-' + ${level.cssClass}" th:style="'width:' + ${analysis.score} + '%'"></span>
+            </div>
+            <span class="badge" th:classappend="'level-' + ${level.cssClass}" th:text="${level.title}">조작 가능성 낮음</span>
+            <div class="help" id="scoreHelp" hidden>
+                AI가 사진 전체를 분석해 조작되었을 가능성을 0~100%로 나타낸 값이에요.
+                0~39% 낮음, 40~69% 중간, 70% 이상 높음으로 구분해요.
+            </div>
+        </th:block>
+        <th:block th:unless="${scored}">
+            <p class="label">
+                AI 분석 결과
+                <button class="help-toggle" type="button" aria-expanded="false" aria-controls="scoreHelp"
+                        aria-label="설명 보기">i</button>
+            </p>
+            <p class="response-notice">모델 반응 영역입니다.<br>원본과 비교해 확인하세요.</p>
+            <div class="help" id="scoreHelp" hidden>
+                히트맵은 AI 모델이 강하게 반응한 영역을 색으로 표시해요.
+                조작 여부를 확정하는 결과가 아니니, 원본 사진과 함께 비교해 확인해주세요.
+            </div>
+        </th:block>
     </section>
 
     <section>
@@ -36,10 +51,11 @@
         <div id="stagePanel" role="tabpanel">
             <div class="stage">
                 <img id="photo" th:src="@{/analyses/{id}/photo(id=${analysis.id})}" alt="분석한 음식 사진">
-                <canvas id="heatmap" role="img" aria-label="AI 조작 가능성 히트맵"></canvas>
+                <canvas id="heatmap" role="img"
+                        th:aria-label="${scored} ? 'AI 조작 가능성 히트맵' : '모델 반응 영역 히트맵'"></canvas>
             </div>
             <div class="legend" id="visualControls">
-                <strong>AI 조작 가능성 (히트맵)</strong>
+                <strong th:text="${scored} ? 'AI 조작 가능성 (히트맵)' : '모델 반응 정도 (히트맵)'">AI 조작 가능성 (히트맵)</strong>
                 <div class="legend-bar" aria-hidden="true">
                     <span></span>
                     <div><span>낮음</span><span>높음</span></div>
@@ -67,7 +83,13 @@
 <script th:inline="javascript">
     window.RESULT = {
         heatmapUrl: /*[[@{/analyses/{id}/heatmap(id=${analysis.id})}]]*/ "",
-        downloadName: /*[['deliverreal-analysis-' + ${analysis.id} + '.png']]*/ "result.png"
+        downloadName: /*[['deliverreal-analysis-' + ${analysis.id} + '.png']]*/ "result.png",
+        // 화면과 같은 스위치: 점수를 켰고 점수가 있을 때만 다운로드 이미지에 넣는다
+        scored: /*[[${showScore and analysis.hasScore()}]]*/ false,
+        score: /*[[${analysis.score}]]*/ null,
+        levelTitle: /*[[${analysis.level?.title}]]*/ null,
+        levelClass: /*[[${analysis.level?.cssClass}]]*/ null,
+        analyzedAt: /*[[${#temporals.format(analysis.createdAt, 'yyyy.MM.dd HH:mm')}]]*/ ""
     };
 </script>
 <script th:src="@{/js/result.js}" defer></script>

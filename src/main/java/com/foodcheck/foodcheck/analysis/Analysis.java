@@ -32,22 +32,20 @@ public class Analysis {
     @Column(length = 255)
     private String originalFilename;
 
-    /** 화면에 보여주는 0~100 점수 */
-    @Column(nullable = false)
-    private int score;
+    /** 화면에 보여주는 0~100 점수. 모델이 점수를 주지 않으면 null */
+    private Integer score;
 
-    /** 모델이 돌려준 원래 값 (0~1) */
-    @Column(nullable = false)
-    private double rawScore;
+    /** 모델이 돌려준 원래 값 (0~1). 모델이 점수를 주지 않으면 null */
+    private Double rawScore;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
-    public Analysis(Member member, String originalFilename, double rawScore, LocalDateTime createdAt) {
+    public Analysis(Member member, String originalFilename, Double rawScore, LocalDateTime createdAt) {
         this.member = member;
         this.originalFilename = originalFilename;
         this.rawScore = rawScore;
-        this.score = toScore(rawScore);
+        this.score = rawScore == null ? null : toScore(rawScore);
         this.createdAt = createdAt;
     }
 
@@ -56,8 +54,13 @@ public class Analysis {
         return (int) Math.round(clamped * 100);
     }
 
+    public boolean hasScore() {
+        return score != null;
+    }
+
+    /** 점수가 없으면 null */
     public ScoreLevel getLevel() {
-        return ScoreLevel.of(score);
+        return score == null ? null : ScoreLevel.of(score);
     }
 
     public String getDisplayName() {

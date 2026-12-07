@@ -32,7 +32,6 @@ public class Member {
     @Column(nullable = false)
     private String passwordHash;
 
-    // 처음 만들 때 컬럼 이름이 craeted_at으로 생성되어 DB 이름은 그대로 둔다
     @Column(name = "craeted_at", nullable = false)
     private LocalDateTime createdAt;
 
