@@ -1338,13 +1338,15 @@ body {
     background-attachment: fixed;
 }
 
-.page,
-.app-header {
+.page {
     background: transparent;
 }
 
+/* 스크롤할 때 본문이 비쳐 겹쳐 보이지 않도록 흰 불투명 배경과 연한 초록 경계선을 둔다 */
 .app-header {
-    border-bottom: 0;
+    background: #fff;
+    border-bottom: 1px solid var(--green-light);
+    box-shadow: 0 2px 8px rgba(18, 146, 79, 0.06);
 }
 
 .app-header .icon-button svg {
