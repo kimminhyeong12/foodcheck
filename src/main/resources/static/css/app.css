@@ -1927,3 +1927,52 @@ body {
     color: var(--text-sub);
     font-size: 13px;
 }
+
+/* ---------- 판별 문구 (결과) ---------- */
+
+.verdict {
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: 14px;
+    text-align: center;
+    line-height: 1.55;
+}
+
+.verdict p {
+    margin: 0;
+}
+
+.verdict.suspected {
+    background: var(--amber-light);
+    color: #5c3a00;
+}
+
+.verdict.clear {
+    background: var(--green-light);
+    color: var(--text);
+}
+
+.verdict-title {
+    margin-bottom: 4px !important;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.verdict.suspected .verdict-title {
+    color: var(--amber);
+}
+
+.verdict.clear .verdict-title {
+    color: var(--green-dark);
+}
+
+.verdict-score {
+    margin-top: 10px !important;
+    font-size: 15px;
+}
+
+.verdict-note {
+    margin-top: 8px !important;
+    color: var(--text-sub);
+    font-size: 13px;
+}

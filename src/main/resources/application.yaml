@@ -37,3 +37,7 @@ ai:
 ui:
   # 조작 점수 표시. 지금 모델은 점수를 주지 않으므로 끈다. 점수를 믿을 만한 모델이 나오면 true
   show-score: ${UI_SHOW_SCORE:false}
+  # 결과 화면의 판별 문구. 분석 서버의 SCORE_ENABLED=true와 함께 켠다
+  show-verdict: ${UI_SHOW_VERDICT:false}
+  # 모델 판별 점수가 이 값 이상이면 "편집 의심 신호가 감지됐습니다"
+  verdict-threshold: ${UI_VERDICT_THRESHOLD:0.5}
