@@ -33,7 +33,22 @@
         const context = heatmap.getContext("2d");
         context.drawImage(source, 0, 0);
         const pixels = context.getImageData(0, 0, heatmap.width, heatmap.height);
+        // 영역 분석이면 분석한 영역 밖은 색을 칠하지 않는다
+        const area = config.region && {
+            left: Math.round(config.region.x * heatmap.width),
+            top: Math.round(config.region.y * heatmap.height),
+            right: Math.round((config.region.x + config.region.width) * heatmap.width),
+            bottom: Math.round((config.region.y + config.region.height) * heatmap.height)
+        };
         for (let i = 0; i < pixels.data.length; i += 4) {
+            if (area) {
+                const x = (i / 4) % heatmap.width;
+                const y = Math.floor(i / 4 / heatmap.width);
+                if (x < area.left || x >= area.right || y < area.top || y >= area.bottom) {
+                    pixels.data[i + 3] = 0;
+                    continue;
+                }
+            }
             const value = pixels.data[i] / 255;
             const [red, green, blue] = jet(value);
             pixels.data[i] = red;
@@ -43,6 +58,15 @@
             pixels.data[i + 3] = Math.round(255 * (0.4 + 0.3 * value));
         }
         context.putImageData(pixels, 0, 0);
+
+        if (area) {
+            // 분석한 영역 테두리 (다운로드 이미지에도 그대로 들어간다)
+            const line = Math.max(2, Math.round(heatmap.width / 200));
+            context.strokeStyle = "#12924f";
+            context.lineWidth = line;
+            context.strokeRect(area.left + line / 2, area.top + line / 2,
+                area.right - area.left - line, area.bottom - area.top - line);
+        }
     }
 
     function showTab(visual) {

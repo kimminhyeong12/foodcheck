@@ -35,11 +35,12 @@ class PredictionClientTests {
             var client = new PredictionClient(RestClient.builder(),
                     "http://127.0.0.1:" + upstream.getAddress().getPort(), Duration.ofSeconds(5));
             var result = client.predict(new MockMultipartFile("image", "a.jpg", "image/jpeg",
-                    "photo-bytes".getBytes(StandardCharsets.UTF_8)));
+                    "photo-bytes".getBytes(StandardCharsets.UTF_8)), new RegionBox(0.25, 0.5, 0.5, 0.25));
 
             assertThat(result.forgedScore()).isEqualTo(0.75);
             assertThat(result.heatmapDataUrl()).isEqualTo("data:image/png;base64,TEST");
-            assertThat(received.get()).contains("name=\"image\"").contains("photo-bytes");
+            assertThat(received.get()).contains("name=\"image\"").contains("photo-bytes")
+                    .contains("name=\"boxX\"").contains("0.25").contains("name=\"boxH\"");
         } finally {
             upstream.stop(0);
         }
@@ -48,7 +49,7 @@ class PredictionClientTests {
     @Test
     void unreachableServerBecomes503() {
         var client = new PredictionClient(RestClient.builder(), "http://127.0.0.1:1", Duration.ofSeconds(2));
-        assertThatThrownBy(() -> client.predict(new MockMultipartFile("image", new byte[]{1})))
+        assertThatThrownBy(() -> client.predict(new MockMultipartFile("image", new byte[]{1}), null))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         e -> assertThat(e.getStatusCode().value()).isEqualTo(503));
     }

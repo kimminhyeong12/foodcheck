@@ -41,12 +41,49 @@ public class Analysis {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    /*
+     * 실제로 모델에 넣은 영역. 사진 크기에 대한 0~1 비율이라 저장 사진을 줄여도 위치가 맞는다.
+     * 영역을 고르지 않은 분석과 이전 기록은 모두 null
+     */
+    private Double cropX;
+    private Double cropY;
+    private Double cropWidth;
+    private Double cropHeight;
+
+    /** 선택 영역이 커서 사진 전체로 분석했는지. 영역을 고르지 않았으면 null */
+    private Boolean usedFull;
+
     public Analysis(Member member, String originalFilename, Double rawScore, LocalDateTime createdAt) {
         this.member = member;
         this.originalFilename = originalFilename;
         this.rawScore = rawScore;
         this.score = rawScore == null ? null : toScore(rawScore);
         this.createdAt = createdAt;
+    }
+
+    /** 분석 서버가 알려준 영역(픽셀)을 사진 크기에 대한 비율로 저장한다 */
+    void recordRegion(Prediction prediction) {
+        var box = prediction.cropBox();
+        if (box == null || box.size() != 4 || prediction.width() <= 0 || prediction.height() <= 0) {
+            return;
+        }
+        double width = prediction.width();
+        double height = prediction.height();
+        this.cropX = box.get(0) / width;
+        this.cropY = box.get(1) / height;
+        this.cropWidth = (box.get(2) - box.get(0)) / width;
+        this.cropHeight = (box.get(3) - box.get(1)) / height;
+        this.usedFull = Boolean.TRUE.equals(prediction.usedFull());
+    }
+
+    /** 사용자가 고른 영역을 확대해 분석했으면 true (결과 화면에 테두리를 그린다) */
+    public boolean isRegionAnalyzed() {
+        return cropX != null && !Boolean.TRUE.equals(usedFull);
+    }
+
+    /** 영역을 골랐지만 너무 커서 사진 전체로 분석했으면 true (안내 문구를 보여준다) */
+    public boolean isRegionLimited() {
+        return cropX != null && Boolean.TRUE.equals(usedFull);
     }
 
     static int toScore(double rawScore) {

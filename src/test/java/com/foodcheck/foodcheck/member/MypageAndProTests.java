@@ -98,7 +98,7 @@ class MypageAndProTests extends IntegrationTest {
     void deletingAccountRemovesRecordsAndLogsOut() throws Exception {
         createMember("tester_1");
         createMember("tester_2");
-        when(predictionClient.predict(any()))
+        when(predictionClient.predict(any(), any()))
                 .thenReturn(new Prediction("forged", 0.5, 10, 10, grayPngDataUrl(10, 10)));
         for (String name : new String[]{"tester_1", "tester_2"}) {
             mvc.perform(multipart("/api/analyses")
