@@ -9,8 +9,36 @@
 <body>
 <th:block th:replace="~{fragments/layout :: header('result', false)}"></th:block>
 <main class="page wide-gap"
-      th:with="level=${analysis.level}, scored=${showScore and analysis.hasScore()}">
+      th:with="level=${analysis.level},
+               verdict=${showVerdict and analysis.hasScore()},
+               suspected=${showVerdict and analysis.hasScore() and analysis.rawScore >= verdictThreshold},
+               scored=${showScore and analysis.hasScore() and !(showVerdict and analysis.hasScore())}">
     <section class="score-block">
+        <!-- 판별 문구 (ui.show-verdict): 점수가 임계값 이상이면 편집 의심, 미만이면 뚜렷한 신호 없음 -->
+        <th:block th:if="${verdict}">
+            <p class="label">
+                AI 분석 결과
+                <button class="help-toggle" type="button" aria-expanded="false" aria-controls="scoreHelp"
+                        aria-label="설명 보기">i</button>
+            </p>
+            <div class="verdict" th:classappend="${suspected} ? 'suspected' : 'clear'">
+                <th:block th:if="${suspected}">
+                    <p class="verdict-title">편집 의심 신호가 감지됐습니다.</p>
+                    <p>선택한 영역의 히트맵을 원본과 비교해 주세요.</p>
+                    <p class="verdict-score">모델 판별 점수:
+                        <strong th:text="${#numbers.formatDecimal(analysis.rawScore, 1, 2)}">0.82</strong></p>
+                    <p class="verdict-note">※ 보정된 확률이 아니며, 실제 사진에서도 높게 나올 수 있습니다.</p>
+                </th:block>
+                <th:block th:unless="${suspected}">
+                    <p class="verdict-title">뚜렷한 편집 의심 신호가 감지되지 않았습니다.</p>
+                    <p class="verdict-note">※ 실제 사진임을 보증하는 결과는 아닙니다.</p>
+                </th:block>
+            </div>
+            <div class="help" id="scoreHelp" hidden>
+                모델이 선택 영역에서 편집 흔적을 찾은 정도예요. 조작 여부를 확정하는 결과가 아니니,
+                히트맵과 원본 사진을 함께 비교해 확인해주세요.
+            </div>
+        </th:block>
         <th:block th:if="${scored}">
             <p class="label">
                 AI 조작 가능성
@@ -29,7 +57,7 @@
                 0~39% 낮음, 40~69% 중간, 70% 이상 높음으로 구분해요.
             </div>
         </th:block>
-        <th:block th:unless="${scored}">
+        <th:block th:unless="${scored or verdict}">
             <p class="label">
                 AI 분석 결과
                 <button class="help-toggle" type="button" aria-expanded="false" aria-controls="scoreHelp"
@@ -96,6 +124,10 @@
         levelClass: /*[[${analysis.level?.cssClass}]]*/ null,
         analyzedAt: /*[[${#temporals.format(analysis.createdAt, 'yyyy.MM.dd HH:mm')}]]*/ "",
         // 확대해서 분석한 영역 (사진 크기에 대한 0~1 비율). 영역 분석이 아니면 null
+        // 판별 문구 (다운로드 이미지 아래 띠에도 넣는다)
+        verdict: /*[[${showVerdict and analysis.hasScore()}]]*/ false,
+        suspected: /*[[${showVerdict and analysis.hasScore() and analysis.rawScore >= verdictThreshold}]]*/ false,
+        modelScore: /*[[${analysis.hasScore()} ? ${#numbers.formatDecimal(analysis.rawScore, 1, 2)} : null]]*/ null,
         region: /*[[${analysis.regionAnalyzed} ? ${ {x: analysis.cropX, y: analysis.cropY, width: analysis.cropWidth, height: analysis.cropHeight} } : null]]*/ null
     };
 </script>

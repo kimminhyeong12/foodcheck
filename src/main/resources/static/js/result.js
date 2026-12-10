@@ -92,7 +92,15 @@
         context.fillText("DeliverReal", pad, top + pad, maxWidth);
 
         context.font = `700 ${14 * scale}px Pretendard, sans-serif`;
-        if (config.scored) {
+        if (config.verdict && config.suspected) {
+            context.fillStyle = "#b26a00";
+            context.fillText(`편집 의심 신호 감지 · 모델 판별 점수 ${config.modelScore}`,
+                pad, top + pad + 22 * scale, maxWidth);
+        } else if (config.verdict) {
+            context.fillStyle = "#555555";
+            context.fillText("뚜렷한 편집 의심 신호가 감지되지 않았습니다.",
+                pad, top + pad + 22 * scale, maxWidth);
+        } else if (config.scored) {
             context.fillStyle = LEVEL_COLORS[config.levelClass] || "#1d1d1f";
             context.fillText(`AI 조작 가능성 ${config.score}% · ${config.levelTitle}`,
                 pad, top + pad + 22 * scale, maxWidth);
