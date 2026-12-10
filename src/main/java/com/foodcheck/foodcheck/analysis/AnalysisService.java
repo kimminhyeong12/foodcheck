@@ -50,8 +50,9 @@ public class AnalysisService {
      * 분석 서버 호출은 수십 초가 걸릴 수 있어 DB 트랜잭션 밖에서 한다.
      *
      * @param preview 브라우저가 회전을 적용해 줄인 JPEG. 기록 저장에만 쓰고, 모델에는 원본을 보낸다.
+     * @param box     사용자가 고른 영역. null이면 사진 전체를 분석한다
      */
-    public AnalysisResult analyze(String username, MultipartFile image, MultipartFile preview) {
+    public AnalysisResult analyze(String username, MultipartFile image, MultipartFile preview, RegionBox box) {
         if (image == null || image.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "분석할 사진을 선택해주세요.");
         }
@@ -66,7 +67,7 @@ public class AnalysisService {
         }
 
         try {
-            Prediction prediction = predictionClient.predict(image);
+            Prediction prediction = predictionClient.predict(image, box);
             byte[] photoSource = preview != null && !preview.isEmpty() ? preview.getBytes() : image.getBytes();
             var images = imageProcessor.prepare(photoSource, prediction.heatmapDataUrl());
 
@@ -76,6 +77,9 @@ public class AnalysisService {
                         cleanFilename(image.getOriginalFilename()),
                         prediction.forgedScore(),
                         LocalDateTime.now(clock)));
+                if (box != null) {
+                    analysis.recordRegion(prediction);
+                }
                 imageRepository.save(new AnalysisImage(
                         analysis, images.photo(), images.heatmap(), images.thumbnail()));
                 return analysis;

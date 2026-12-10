@@ -71,3 +71,32 @@ def test_accepts_palette_and_transparent_png():
     for mode in ("P", "LA", "RGBA"):
         response = post(image_bytes(mode=mode), name="a.png", content_type="image/png")
         assert response.status_code == 200, mode
+
+
+def post_box(box, data=None):
+    form = dict(zip(("boxX", "boxY", "boxW", "boxH"), map(str, box)))
+    with TestClient(app) as client:
+        return client.post("/predict", data=form,
+                           files={"image": ("a.png", data or image_bytes((400, 200)), "image/png")})
+
+
+def test_without_box_analyzes_whole_photo():
+    body = post(image_bytes((400, 200)), name="a.png", content_type="image/png").json()
+    assert body["cropBox"] == [0, 0, 400, 200]
+    assert body["usedFull"] is True
+
+
+def test_box_is_passed_to_detector():
+    response = post_box((0.25, 0.5, 0.5, 0.25))
+    assert response.status_code == 200
+    assert response.json()["cropBox"] == [100, 100, 300, 150]
+    assert response.json()["usedFull"] is False
+
+
+def test_rejects_partial_or_invalid_box():
+    with TestClient(app) as client:
+        partial = client.post("/predict", data={"boxX": "0.1"},
+                              files={"image": ("a.png", image_bytes(), "image/png")})
+    assert partial.status_code == 400
+    for box in [(0.5, 0.5, 0.6, 0.1), (-0.1, 0, 0.5, 0.5), (0.1, 0.1, 0, 0.2), ("nan", 0, 0.5, 0.5)]:
+        assert post_box(box).status_code == 400, box

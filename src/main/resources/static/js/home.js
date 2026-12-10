@@ -3,6 +3,10 @@
     const MAX_BYTES = 10 * 1024 * 1024;
     const ALLOWED_TYPES = ["image/jpeg", "image/png"];
     const PREVIEW_MAX_SIDE = 1280;
+    // 사진 전체 분석은 성능이 낮아서 영역을 골라야 분석할 수 있게 한다 (false면 선택 없이도 분석)
+    const REGION_REQUIRED = true;
+    // 화면에서 이보다 작은 네모는 실수로 누른 것으로 본다 (px)
+    const MIN_REGION_PX = 16;
 
     const config = window.HOME;
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
@@ -10,16 +14,21 @@
 
     const dropZone = document.getElementById("dropZone");
     const galleryInput = document.getElementById("galleryInput");
-    const emptyState = document.getElementById("emptyState");
-    const preview = document.getElementById("preview");
-    const fileName = document.getElementById("fileName");
     const analyzeButton = document.getElementById("analyzeButton");
     const analyzeArea = document.getElementById("analyzeArea");
     const statusText = document.getElementById("status");
     const loading = document.getElementById("loading");
+    const regionEditor = document.getElementById("regionEditor");
+    const regionStage = document.getElementById("regionStage");
+    const regionPhoto = document.getElementById("regionPhoto");
+    const regionBox = document.getElementById("regionBox");
+    const clearRegion = document.getElementById("clearRegion");
 
     let selectedFile = null;
     let previewUrl = null;
+    // 선택 영역: 사진 크기에 대한 0~1 비율 {x, y, width, height}. 없으면 null
+    let region = null;
+    let dragStart = null;
 
     function showStatus(message, isError) {
         statusText.textContent = message || "";
@@ -36,6 +45,9 @@
         } else if (!selectedFile) {
             analyzeButton.disabled = true;
             analyzeButton.textContent = "분석하기";
+        } else if (REGION_REQUIRED && !region) {
+            analyzeButton.disabled = true;
+            analyzeButton.textContent = "의심 부분을 먼저 선택하세요";
         } else {
             analyzeButton.disabled = false;
             analyzeButton.textContent = "분석하기";
@@ -61,14 +73,83 @@
             URL.revokeObjectURL(previewUrl);
         }
         previewUrl = URL.createObjectURL(file);
-        preview.src = previewUrl;
-        preview.hidden = false;
-        emptyState.hidden = true;
-        fileName.textContent = file.name + " · 다른 사진을 고르려면 누르세요";
-        fileName.hidden = false;
+        // 업로드 상자 대신 영역 선택 화면을 보여준다
+        regionPhoto.src = previewUrl;
+        dropZone.hidden = true;
+        regionEditor.hidden = false;
+        setRegion(null);
         analyzeArea.hidden = false;
         updateButton();
     }
+
+    // ---------- 영역 선택 ----------
+
+    // 화면 좌표를 사진 기준 0~1 비율로 바꾼다. 브라우저가 보여주는 사진은 EXIF 회전이 적용된 상태라
+    // 서버(회전 적용 후 자르기)와 같은 기준이 된다.
+    function pointAt(event) {
+        const rect = regionPhoto.getBoundingClientRect();
+        return {
+            x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
+            y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height))
+        };
+    }
+
+    function boxBetween(a, b) {
+        return {
+            x: Math.min(a.x, b.x), y: Math.min(a.y, b.y),
+            width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y)
+        };
+    }
+
+    function drawBox(box) {
+        regionBox.hidden = !box;
+        if (box) {
+            regionBox.style.left = box.x * 100 + "%";
+            regionBox.style.top = box.y * 100 + "%";
+            regionBox.style.width = box.width * 100 + "%";
+            regionBox.style.height = box.height * 100 + "%";
+        }
+    }
+
+    function setRegion(box) {
+        region = box;
+        drawBox(box);
+        clearRegion.hidden = !box;
+        updateButton();
+    }
+
+    regionStage.addEventListener("pointerdown", (event) => {
+        if (!selectedFile) {
+            return;
+        }
+        event.preventDefault();
+        regionStage.setPointerCapture(event.pointerId);
+        dragStart = pointAt(event);
+        setRegion(null);
+        showStatus("");
+    });
+    regionStage.addEventListener("pointermove", (event) => {
+        if (dragStart) {
+            drawBox(boxBetween(dragStart, pointAt(event)));
+        }
+    });
+    function finishDrag(event) {
+        if (!dragStart) {
+            return;
+        }
+        const box = boxBetween(dragStart, pointAt(event));
+        dragStart = null;
+        const rect = regionPhoto.getBoundingClientRect();
+        if (box.width * rect.width < MIN_REGION_PX || box.height * rect.height < MIN_REGION_PX) {
+            setRegion(null);
+            showStatus("영역을 조금 더 크게 드래그해주세요.", true);
+            return;
+        }
+        setRegion(box);
+    }
+    regionStage.addEventListener("pointerup", finishDrag);
+    regionStage.addEventListener("pointercancel", finishDrag);
+    clearRegion.addEventListener("click", () => setRegion(null));
 
     galleryInput.addEventListener("change", () => selectFile(galleryInput.files[0]));
 
@@ -104,7 +185,7 @@
 
     function errorMessage(status) {
         switch (status) {
-            case 400: return "사진을 읽을 수 없어요. 다른 사진으로 시도해주세요.";
+            case 400: return "사진이나 선택 영역을 확인해주세요.";
             case 402: return "남은 분석 횟수가 없어요.";
             case 403: return "보안 정보가 만료되었어요. 페이지를 새로고침한 뒤 다시 시도해주세요.";
             case 413: return "사진 용량이나 해상도가 너무 커요.";
@@ -125,6 +206,12 @@
         try {
             const form = new FormData();
             form.append("image", selectedFile);
+            if (region) {
+                form.append("boxX", String(region.x));
+                form.append("boxY", String(region.y));
+                form.append("boxW", String(region.width));
+                form.append("boxH", String(region.height));
+            }
             const previewBlob = await makePreview(selectedFile);
             if (previewBlob) {
                 form.append("preview", previewBlob, "preview.jpg");

@@ -3,7 +3,6 @@ package com.foodcheck.foodcheck.analysis;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -33,9 +32,16 @@ public class PredictionClient {
         this.client = builder.baseUrl(baseUrl).requestFactory(requestFactory).build();
     }
 
-    public Prediction predict(MultipartFile image) {
-        var form = new LinkedMultiValueMap<String, Resource>();
+    /** @param box 사용자가 고른 영역. null이면 사진 전체를 분석한다 */
+    public Prediction predict(MultipartFile image, RegionBox box) {
+        var form = new LinkedMultiValueMap<String, Object>();
         form.add("image", image.getResource());
+        if (box != null) {
+            form.add("boxX", Double.toString(box.x()));
+            form.add("boxY", Double.toString(box.y()));
+            form.add("boxW", Double.toString(box.width()));
+            form.add("boxH", Double.toString(box.height()));
+        }
 
         try {
             Prediction result = client.post()
@@ -68,6 +74,7 @@ public class PredictionClient {
         return switch (status) {
             case 413 -> "사진 용량이나 해상도가 너무 큽니다.";
             case 415 -> "JPG 또는 PNG 사진을 사용해주세요.";
+            case 400 -> "선택 영역이나 사진을 확인해주세요.";
             default -> "업로드한 사진을 확인해주세요.";
         };
     }

@@ -11,10 +11,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app app
 COPY food_pscc food_pscc
+COPY food_region food_region
 COPY weights weights
 
 # 서버의 CPU 수보다 많은 스레드를 쓰지 않도록 제한한다
-ENV DETECTOR=pscc \
+# region: 선택 영역 확대 분석(B·6) / pscc: 사진 전체 분석(이전 모델)
+ENV DETECTOR=region \
     OMP_NUM_THREADS=2 \
     PYTHONUNBUFFERED=1
 

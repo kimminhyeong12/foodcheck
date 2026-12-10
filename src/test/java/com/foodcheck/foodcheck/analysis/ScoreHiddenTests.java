@@ -22,7 +22,7 @@ import org.springframework.test.web.servlet.ResultActions;
 class ScoreHiddenTests extends IntegrationTest {
 
     ResultActions analyze(String filename, Double score) throws Exception {
-        when(predictionClient.predict(any())).thenReturn(new Prediction(
+        when(predictionClient.predict(any(), any())).thenReturn(new Prediction(
                 score == null ? null : "forged", score, 800, 600, grayPngDataUrl(800, 600)));
         var image = new MockMultipartFile("image", filename, "image/jpeg", imageBytes(800, 600, "jpg"));
         return mvc.perform(multipart("/api/analyses").file(image).with(user("tester_1")).with(csrf()));

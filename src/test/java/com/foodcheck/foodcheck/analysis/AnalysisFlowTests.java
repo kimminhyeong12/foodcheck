@@ -38,7 +38,7 @@ class AnalysisFlowTests extends IntegrationTest {
     }
 
     void aiReturns(double score) throws Exception {
-        when(predictionClient.predict(any()))
+        when(predictionClient.predict(any(), any()))
                 .thenReturn(new Prediction("forged", score, 800, 600, grayPngDataUrl(800, 600)));
     }
 
@@ -106,7 +106,7 @@ class AnalysisFlowTests extends IntegrationTest {
     @Test
     void failedAnalysisRefundsCredit() throws Exception {
         createMember("tester_1");
-        when(predictionClient.predict(any())).thenThrow(new ResponseStatusException(
+        when(predictionClient.predict(any(), any())).thenThrow(new ResponseStatusException(
                 HttpStatus.SERVICE_UNAVAILABLE, "분석 서버에 연결할 수 없거나 응답이 너무 늦습니다."));
 
         analyze("tester_1", "a.jpg")
@@ -120,7 +120,7 @@ class AnalysisFlowTests extends IntegrationTest {
     @Test
     void brokenHeatmapRefundsCreditWithoutLeakingDetails() throws Exception {
         createMember("tester_1");
-        when(predictionClient.predict(any()))
+        when(predictionClient.predict(any(), any()))
                 .thenReturn(new Prediction("forged", 0.5, 1, 1, "not-a-data-url"));
 
         analyze("tester_1", "a.jpg")
@@ -135,7 +135,7 @@ class AnalysisFlowTests extends IntegrationTest {
         mvc.perform(multipart("/api/analyses").file(new MockMultipartFile("image", new byte[0]))
                         .with(user("tester_1")).with(csrf()))
                 .andExpect(status().isBadRequest());
-        verify(predictionClient, never()).predict(any());
+        verify(predictionClient, never()).predict(any(), any());
         assertThat(memberRepository.findByUsername("tester_1").orElseThrow().getCredits()).isEqualTo(5);
     }
 
@@ -172,7 +172,7 @@ class AnalysisFlowTests extends IntegrationTest {
         createMember("tester_1");
         aiReturns(0.92);
         analyze("tester_1", "high.jpg");
-        when(predictionClient.predict(any()))
+        when(predictionClient.predict(any(), any()))
                 .thenReturn(new Prediction(null, null, 800, 600, grayPngDataUrl(800, 600)));
         analyze("tester_1", "noscore.jpg").andExpect(status().isOk());
 
@@ -193,5 +193,53 @@ class AnalysisFlowTests extends IntegrationTest {
         createMember("tester_1");
         mvc.perform(get("/history").with(user("tester_1")))
                 .andExpect(content().string(containsString("아직 분석한 사진이 없어요.")));
+    }
+
+    ResultActions analyzeRegion(String username, String... box) throws Exception {
+        var image = new MockMultipartFile("image", "a.jpg", "image/jpeg", imageBytes(800, 600, "jpg"));
+        return mvc.perform(multipart("/api/analyses").file(image)
+                .param("boxX", box[0]).param("boxY", box[1]).param("boxW", box[2]).param("boxH", box[3])
+                .with(user(username)).with(csrf()));
+    }
+
+    @Test
+    void regionIsSentToModelAndShownAsBorder() throws Exception {
+        createMember("tester_1");
+        when(predictionClient.predict(any(), any())).thenReturn(new Prediction(null, null, 800, 600,
+                grayPngDataUrl(800, 600), java.util.List.of(200, 150, 600, 450), false));
+
+        analyzeRegion("tester_1", "0.375", "0.375", "0.25", "0.25").andExpect(status().isOk());
+
+        verify(predictionClient).predict(any(), org.mockito.ArgumentMatchers.eq(new RegionBox(0.375, 0.375, 0.25, 0.25)));
+        var analysis = analysisRepository.findAll().getFirst();
+        assertThat(analysis.getCropX()).isEqualTo(0.25);
+        assertThat(analysis.getCropWidth()).isEqualTo(0.5);
+        assertThat(analysis.isRegionAnalyzed()).isTrue();
+        mvc.perform(get("/analyses/{id}", analysis.getId()).with(user("tester_1")))
+                .andExpect(content().string(containsString("초록 테두리 안이 확대해서 분석한 영역이에요")))
+                .andExpect(content().string(containsString("\"x\":0.25")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("확대 분석이 제한됩니다"))));
+    }
+
+    @Test
+    void tooBigRegionShowsLimitedNotice() throws Exception {
+        createMember("tester_1");
+        when(predictionClient.predict(any(), any())).thenReturn(new Prediction(null, null, 800, 600,
+                grayPngDataUrl(800, 600), java.util.List.of(0, 0, 800, 600), true));
+
+        analyzeRegion("tester_1", "0", "0", "1", "1").andExpect(status().isOk());
+
+        var analysis = analysisRepository.findAll().getFirst();
+        assertThat(analysis.isRegionLimited()).isTrue();
+        mvc.perform(get("/analyses/{id}", analysis.getId()).with(user("tester_1")))
+                .andExpect(content().string(containsString("선택 영역이 커서 확대 분석이 제한됩니다")))
+                .andExpect(content().string(containsString("region: null")));
+    }
+
+    @Test
+    void invalidRegionIsRejectedWithoutUsingCredit() throws Exception {
+        createMember("tester_1");
+        analyzeRegion("tester_1", "0.8", "0", "0.5", "0.5").andExpect(status().isBadRequest());
+        verify(predictionClient, never()).predict(any(), any());
     }
 }

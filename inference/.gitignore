@@ -4,3 +4,4 @@ __pycache__/
 *.pt
 *.pth
 !weights/food114_B3128.pt
+!weights/B6.pt

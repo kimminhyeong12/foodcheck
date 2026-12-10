@@ -42,6 +42,19 @@
             <span id="fileName" class="upload-hint" hidden></span>
         </label>
         <input id="galleryInput" class="visually-hidden" type="file" accept="image/jpeg,image/png">
+
+        <!-- 사진을 고른 뒤: 의심 부분을 네모로 선택한다 -->
+        <div class="region-editor" id="regionEditor" hidden>
+            <p class="region-guide">의심되는 부분을 손가락이나 마우스로 <strong>드래그해서 네모로 선택</strong>하세요.</p>
+            <div class="region-stage" id="regionStage">
+                <img id="regionPhoto" alt="영역을 선택할 음식 사진" draggable="false">
+                <div class="region-box" id="regionBox" hidden></div>
+            </div>
+            <div class="region-actions">
+                <button class="text-button small" type="button" id="clearRegion">선택 지우기</button>
+                <label class="text-button small" for="galleryInput">다른 사진 고르기</label>
+            </div>
+        </div>
     </section>
 
     <div class="divider">또는</div>
